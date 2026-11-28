@@ -1,31 +1,36 @@
+
 <?php
 
 declare(strict_types=1);
 
-
 /*
 |--------------------------------------------------------------------------
-| SESSION
+| SESSION CONFIGURATION
 |--------------------------------------------------------------------------
 */
 
+$isHttps = isset($_SERVER['HTTPS']) &&
+    $_SERVER['HTTPS'] !== 'off';
+
 if (session_status() === PHP_SESSION_NONE) {
+
+    ini_set('session.use_strict_mode', '1');
+    ini_set('session.use_only_cookies', '1');
+
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path' => '/',
+        'secure' => $isHttps,
+        'httponly' => true,
+        'samesite' => 'Lax'
+    ]);
+
     session_start();
 }
 
-
 /*
 |--------------------------------------------------------------------------
-| REQUIRED FILE
-|--------------------------------------------------------------------------
-*/
-
-require_once __DIR__ . '/db.php';
-
-
-/*
-|--------------------------------------------------------------------------
-| ONLY POST
+| ONLY POST REQUESTS
 |--------------------------------------------------------------------------
 */
 
@@ -35,33 +40,54 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
+/*
+|--------------------------------------------------------------------------
+| CSRF VALIDATION
+|--------------------------------------------------------------------------
+*/
+
+$csrfToken = (string) ($_POST['csrf_token'] ?? '');
+
+if (
+    empty($_SESSION['csrf_token']) ||
+    $csrfToken === '' ||
+    !hash_equals(
+        (string) $_SESSION['csrf_token'],
+        $csrfToken
+    )
+) {
+
+    header('Location: login.php?error=csrf');
+    exit;
+}
 
 /*
 |--------------------------------------------------------------------------
-| OTP
+| CLEAR OTP SESSION
+|--------------------------------------------------------------------------
+*/
+
+function clearOtpSession(): void {
+
+    unset(
+        $_SESSION['otp_hash'],
+        $_SESSION['otp_expires'],
+        $_SESSION['otp_attempts'],
+        $_SESSION['otp_user_id'],
+        $_SESSION['otp_username'],
+        $_SESSION['otp_remember']
+    );
+}
+
+/*
+|--------------------------------------------------------------------------
+| GET OTP
 |--------------------------------------------------------------------------
 */
 
 $otp = trim(
-    (string)($_POST['otp'] ?? '')
+    (string) ($_POST['otp'] ?? '')
 );
-
-
-/*
-|--------------------------------------------------------------------------
-| VALIDATE OTP FORMAT
-|--------------------------------------------------------------------------
-*/
-
-if (!preg_match('/^\d{6}$/', $otp)) {
-
-    header(
-        'Location: login.php?otp=1&otp_error=invalid'
-    );
-
-    exit;
-}
-
 
 /*
 |--------------------------------------------------------------------------
@@ -76,78 +102,73 @@ if (
     empty($_SESSION['otp_username'])
 ) {
 
-    /*
-     * There is no valid login waiting for OTP.
-     */
+    header('Location: login.php?error=otp_session');
+    exit;
+}
+
+/*
+|--------------------------------------------------------------------------
+| CHECK OTP EXPIRATION
+|--------------------------------------------------------------------------
+*/
+
+if (time() >= (int) $_SESSION['otp_expires']) {
+
+    clearOtpSession();
 
     header(
-        'Location: login.php?error=otp_session'
+        'Location: login.php?otp=1&otp_error=expired'
     );
 
     exit;
 }
 
-
 /*
 |--------------------------------------------------------------------------
-| CHECK EXPIRATION
+| CHECK MAXIMUM ATTEMPTS
 |--------------------------------------------------------------------------
 */
 
-if (
-    time() >
-    (int)$_SESSION['otp_expires']
-) {
-
-    unset(
-        $_SESSION['otp_hash'],
-        $_SESSION['otp_expires'],
-        $_SESSION['otp_attempts'],
-        $_SESSION['otp_user_id'],
-        $_SESSION['otp_username'],
-        $_SESSION['otp_remember']
-    );
-
-
-    header('Location: login.php?otp=1&otp_error=expired');
-
-    exit;
-}
-
-
-/*
-|--------------------------------------------------------------------------
-| OTP ATTEMPTS
-|--------------------------------------------------------------------------
-*/
-
-$attempts =
-    (int)($_SESSION['otp_attempts'] ?? 0);
-
-
-/*
-|--------------------------------------------------------------------------
-| MAXIMUM ATTEMPTS
-|--------------------------------------------------------------------------
-*/
+$attempts = (int) ($_SESSION['otp_attempts'] ?? 0);
 
 if ($attempts >= 5) {
 
-    unset(
-        $_SESSION['otp_hash'],
-        $_SESSION['otp_expires'],
-        $_SESSION['otp_attempts'],
-        $_SESSION['otp_user_id'],
-        $_SESSION['otp_username'],
-        $_SESSION['otp_remember']
+    clearOtpSession();
+
+    header(
+        'Location: login.php?otp=1&otp_error=attempts'
     );
-
-
-  header('Location: login.php?otp=1&otp_error=attempts');
 
     exit;
 }
 
+/*
+|--------------------------------------------------------------------------
+| VALIDATE OTP FORMAT
+|--------------------------------------------------------------------------
+*/
+
+if (!preg_match('/^\d{6}$/', $otp)) {
+
+    $_SESSION['otp_attempts'] = $attempts + 1;
+
+    if ($_SESSION['otp_attempts'] >= 5) {
+
+        clearOtpSession();
+
+        header(
+            'Location: login.php?otp_error=attempts'
+        );
+
+        exit;
+    }
+
+    header(
+        'Location: login.php?otp=1&otp_error=invalid'
+    );
+
+    exit;
+}
 
 /*
 |--------------------------------------------------------------------------
@@ -158,33 +179,15 @@ if ($attempts >= 5) {
 if (
     !password_verify(
         $otp,
-        (string)$_SESSION['otp_hash']
+        (string) $_SESSION['otp_hash']
     )
 ) {
 
-    $_SESSION['otp_attempts'] =
-        $attempts + 1;
+    $_SESSION['otp_attempts'] = $attempts + 1;
 
+    if ($_SESSION['otp_attempts'] >= 5) {
 
-    /*
-    |--------------------------------------------------------------------------
-    | CHECK IF THIS WAS FINAL ATTEMPT
-    |--------------------------------------------------------------------------
-    */
-
-    if (
-        $_SESSION['otp_attempts'] >= 5
-    ) {
-
-        unset(
-            $_SESSION['otp_hash'],
-            $_SESSION['otp_expires'],
-            $_SESSION['otp_attempts'],
-            $_SESSION['otp_user_id'],
-            $_SESSION['otp_username'],
-            $_SESSION['otp_remember']
-        );
-
+        clearOtpSession();
 
         header(
             'Location: login.php?otp_error=attempts'
@@ -193,7 +196,6 @@ if (
         exit;
     }
 
-
     header(
         'Location: login.php?otp=1&otp_error=invalid'
     );
@@ -201,22 +203,31 @@ if (
     exit;
 }
 
-
 /*
 |--------------------------------------------------------------------------
 | OTP IS CORRECT
 |--------------------------------------------------------------------------
 */
 
-$userId =
-    (int)$_SESSION['otp_user_id'];
+$userId = (int) $_SESSION['otp_user_id'];
 
-$username =
-    (string)$_SESSION['otp_username'];
+$username = (string) $_SESSION['otp_username'];
 
-$remember =
-    !empty($_SESSION['otp_remember']);
+$remember = !empty($_SESSION['otp_remember']);
 
+/*
+|--------------------------------------------------------------------------
+| VALIDATE USER INFORMATION
+|--------------------------------------------------------------------------
+*/
+
+if ($userId <= 0 || $username === '') {
+
+    clearOtpSession();
+
+    header('Location: login.php?error=otp_session');
+    exit;
+}
 
 /*
 |--------------------------------------------------------------------------
@@ -224,8 +235,21 @@ $remember =
 |--------------------------------------------------------------------------
 */
 
-session_regenerate_id(true);
+if (!session_regenerate_id(true)) {
 
+    clearOtpSession();
+
+    header('Location: login.php?error=session');
+    exit;
+}
+
+/*
+|--------------------------------------------------------------------------
+| CLEAR OTP DATA
+|--------------------------------------------------------------------------
+*/
+
+clearOtpSession();
 
 /*
 |--------------------------------------------------------------------------
@@ -233,58 +257,31 @@ session_regenerate_id(true);
 |--------------------------------------------------------------------------
 */
 
-$_SESSION['logged_in'] =
-    true;
+$_SESSION['logged_in'] = true;
 
-$_SESSION['user_id'] =
-    $userId;
+$_SESSION['user_id'] = $userId;
 
-$_SESSION['username'] =
-    $username;
+$_SESSION['username'] = $username;
 
+$_SESSION['remember_me'] = $remember;
 
 /*
 |--------------------------------------------------------------------------
-| OPTIONAL REMEMBER FLAG
-|--------------------------------------------------------------------------
-|
-| IMPORTANT:
-| This does NOT automatically authenticate the user.
-|
-| It only remembers that the user selected
-| "Remember me" during this login.
-|
+| ROTATE CSRF TOKEN
 |--------------------------------------------------------------------------
 */
 
-$_SESSION['remember_me'] =
-    $remember;
-
-
-/*
-|--------------------------------------------------------------------------
-| REMOVE OTP DATA
-|--------------------------------------------------------------------------
-*/
-
-unset(
-    $_SESSION['otp_hash'],
-    $_SESSION['otp_expires'],
-    $_SESSION['otp_attempts'],
-    $_SESSION['otp_user_id'],
-    $_SESSION['otp_username'],
-    $_SESSION['otp_remember']
+$_SESSION['csrf_token'] = bin2hex(
+    random_bytes(32)
 );
 
-
 /*
 |--------------------------------------------------------------------------
-| OPTIONAL REMEMBER COOKIE
+| REMEMBER USER COOKIE
 |--------------------------------------------------------------------------
 |
-| DO NOT use this cookie by itself to log somebody in.
-|
-| We only store the username for convenience.
+| This cookie only remembers the email address.
+| It does not authenticate the user.
 |
 |--------------------------------------------------------------------------
 */
@@ -295,17 +292,10 @@ if ($remember) {
         'remember_user',
         $username,
         [
-            'expires' =>
-                time() + (30 * 24 * 60 * 60),
-
+            'expires' => time() + (30 * 24 * 60 * 60),
             'path' => '/',
-
-            'secure' =>
-                isset($_SERVER['HTTPS']) &&
-                $_SERVER['HTTPS'] !== 'off',
-
+            'secure' => $isHttps,
             'httponly' => true,
-
             'samesite' => 'Lax'
         ]
     );
@@ -318,15 +308,12 @@ if ($remember) {
         [
             'expires' => time() - 3600,
             'path' => '/',
-            'secure' =>
-                isset($_SERVER['HTTPS']) &&
-                $_SERVER['HTTPS'] !== 'off',
+            'secure' => $isHttps,
             'httponly' => true,
             'samesite' => 'Lax'
         ]
     );
 }
-
 
 /*
 |--------------------------------------------------------------------------
@@ -334,8 +321,5 @@ if ($remember) {
 |--------------------------------------------------------------------------
 */
 
-header(
-    'Location: index.php'
-);
-
+header('Location: index.php');
 exit;

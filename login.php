@@ -6,6 +6,17 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+if (
+    !isset($_POST['csrf_token']) ||
+    !isset($_SESSION['csrf_token']) ||
+    !hash_equals(
+        $_SESSION['csrf_token'],
+        (string) $_POST['csrf_token']
+    )
+) {
+    http_response_code(403);
+    exit('Invalid security token. Please refresh the page.');
+}
 
 /*
 |--------------------------------------------------------------------------
