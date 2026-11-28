@@ -1,6 +1,6 @@
 <?php
 
-$password = 'potenciana24';
+$password = 'johnnormel24';
 
 $hash = password_hash(
     $password,

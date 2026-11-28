@@ -109,9 +109,7 @@ if (
     );
 
 
-    header(
-        'Location: login.php?otp_error=expired'
-    );
+    header('Location: login.php?otp=1&otp_error=expired');
 
     exit;
 }
@@ -145,9 +143,7 @@ if ($attempts >= 5) {
     );
 
 
-    header(
-        'Location: login.php?otp_error=attempts'
-    );
+  header('Location: login.php?otp=1&otp_error=attempts');
 
     exit;
 }
