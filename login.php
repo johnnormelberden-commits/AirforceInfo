@@ -1482,6 +1482,10 @@ Remember me
 
 </div>
 
+<div class="text-end mt-2 mb-3">
+    <a href="forgot-password.php" class="small" style="color:#0b5796;text-decoration:none;">Forgot password?</a>
+</div>
+
 
 <!-- LOGIN BUTTON -->
 
@@ -1503,6 +1507,12 @@ Continue securely
 <!-- =====================================================
      SERVER ERROR
 ====================================================== -->
+
+<?php if (($_GET['reset'] ?? '') === 'success'): ?>
+<div class="alert alert-success mt-3" role="status">
+    Your password has been reset. Sign in with your new password.
+</div>
+<?php endif; ?>
 
 <?php if ($error !== ''): ?>
 
