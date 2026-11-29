@@ -3319,6 +3319,9 @@ a {
 
 .personnel-records-page .table-container {
     overflow-x: auto;
+    height: auto !important;
+    max-height: none !important;
+    overflow-y: visible;
     border: 1px solid #24364d;
     border-radius: 12px;
     scrollbar-color: #385575 #0d1725;
@@ -3343,6 +3346,10 @@ a {
 .personnel-records-page .personnel-table tbody td {
     padding: 15px 12px !important;
     overflow-wrap: anywhere;
+}
+
+.personnel-records-page .personnel-table tbody > tr:not(.fallback-empty-row) {
+    display: table-row !important;
 }
 
 .personnel-records-page .personnel-table tbody td[colspan="11"] {

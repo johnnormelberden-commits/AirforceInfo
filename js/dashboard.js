@@ -304,6 +304,7 @@
             document.getElementById(
                 "personnelTable"
             ) &&
+            !document.body.classList.contains("personnel-records-page") &&
             !document.getElementById("personnelFallbackControls")
         ) {
 
