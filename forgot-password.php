@@ -49,7 +49,7 @@ if (empty($_SESSION['csrf_token']) || !is_string($_SESSION['csrf_token'])) {
                     echo 'The reset service could not access its database. Check the deployed DB_HOST, DB_PORT, DB_NAME, DB_USER, and DB_PASSWORD settings.';
                     break;
                 case 'smtp':
-                    echo 'The email provider could not send the code. Check the SMTP account settings and the server error log.';
+                    echo 'The email provider could not send the code. Check SMTP_USERNAME and SMTP_PASSWORD, then review the server error log.';
                     break;
                 case 'setup':
                     echo 'The reset email service is not configured. Check that Composer dependencies and mail settings are installed.';

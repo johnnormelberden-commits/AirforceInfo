@@ -456,7 +456,7 @@ try {
 
     $mail->isSMTP();
 
-    $mail->Host = 'smtp.gmail.com';
+    $mail->Host = SMTP_HOST;
 
     $mail->SMTPAuth = true;
 
@@ -464,10 +464,11 @@ try {
 
     $mail->Password = SMTP_PASSWORD;
 
-    $mail->SMTPSecure =
-        PHPMailer::ENCRYPTION_STARTTLS;
+    $mail->SMTPSecure = SMTP_ENCRYPTION === 'SMTPS'
+        ? PHPMailer::ENCRYPTION_SMTPS
+        : PHPMailer::ENCRYPTION_STARTTLS;
 
-    $mail->Port = 587;
+    $mail->Port = SMTP_PORT;
 
     $mail->CharSet = 'UTF-8';
 
