@@ -731,7 +731,7 @@ try {
                         Military Personnel Information
                     </h2>
 
-                    <p><?= number_format($personnelRecordCount); ?> personnel records loaded. Choose Update to edit or Delete to remove a record.</p>
+                    <p>All personnel records are listed below. Use Search to find a record, or choose Update or Delete in its Action column.</p>
 
                 </div>
 
@@ -753,17 +753,17 @@ try {
             <div class="personnel-fallback-controls" id="personnelFallbackControls" hidden>
                 <label class="fallback-page-size">Show
                     <select id="personnelPageSize" aria-label="Rows per page">
-                        <option value="5" selected>5</option>
+                        <option value="5">5</option>
                         <option value="10">10</option>
                         <option value="25">25</option>
                         <option value="50">50</option>
                         <option value="100">100</option>
-                        <option value="all">All</option>
+                        <option value="all" selected>All</option>
                     </select>
                     entries
                 </label>
                 <label class="fallback-search">Search:
-                    <input id="personnelFallbackSearch" type="search" placeholder="Search personnel..." value="<?= htmlspecialchars((string) ($_GET['search'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>">
+                    <input id="personnelFallbackSearch" type="search" placeholder="Search personnel..." value="">
                 </label>
             </div>
 
@@ -779,7 +779,7 @@ try {
                     id="personnelTable"
                     class="table personnel-table"
                     data-record-count="<?= $personnelRecordCount; ?>"
-                    data-search="<?= htmlspecialchars((string) ($_GET['search'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>"
+                    data-search=""
                 >
 
                     <colgroup>
