@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
 |--------------------------------------------------------------------------
 | EDIT PERSONNEL
@@ -16,7 +18,9 @@
 |--------------------------------------------------------------------------
 */
 
-session_start();
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
 
 
 if (
@@ -40,7 +44,13 @@ if (
 |
 */
 
-require_once 'db.php';
+try {
+    require_once __DIR__ . '/db.php';
+} catch (Throwable $e) {
+    error_log('Personnel edit database connection failed: ' . $e->getMessage());
+    http_response_code(503);
+    exit('The personnel database is temporarily unavailable. Please try again later.');
+}
 
 
 /*
@@ -52,7 +62,7 @@ require_once 'db.php';
 |
 */
 
-if (empty($_SESSION['csrf_token'])) {
+if (empty($_SESSION['csrf_token']) || !is_string($_SESSION['csrf_token'])) {
 
     $_SESSION['csrf_token'] =
         bin2hex(random_bytes(32));
@@ -93,6 +103,19 @@ function e($value)
     );
 }
 
+function readPostString(string $key): string
+{
+    $value = $_POST[$key] ?? '';
+    return is_string($value) ? trim($value) : '';
+}
+
+function textLength(string $value): int
+{
+    return function_exists('mb_strlen')
+        ? mb_strlen($value, 'UTF-8')
+        : strlen($value);
+}
+
 
 /*
 |--------------------------------------------------------------------------
@@ -112,10 +135,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     |--------------------------------------------------------------------------
     */
 
-    if (
-        !isset($_GET['id']) ||
-        !ctype_digit((string) $_GET['id'])
-    ) {
+    $requestedId = $_GET['id'] ?? '';
+    if (!is_string($requestedId) || !ctype_digit($requestedId)) {
 
         header("Location: personnel.php");
         exit;
@@ -123,7 +144,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     }
 
 
-    $id = (int) $_GET['id'];
+    $id = (int) $requestedId;
 
 
     if ($id <= 0) {
@@ -242,29 +263,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     |--------------------------------------------------------------------------
     */
 
-    $id =
-        $_POST['id'] ?? '';
+    $id = readPostString('id');
 
-    $rank =
-        trim($_POST['rank'] ?? '');
+    $rank = readPostString('rank');
 
-    $name =
-        trim($_POST['name'] ?? '');
+    $name = readPostString('name');
 
-    $serial_number =
-        trim($_POST['serial_number'] ?? '');
+    $serial_number = readPostString('serial_number');
 
-    $branch_of_service =
-        trim($_POST['branch_of_service'] ?? '');
+    $branch_of_service = readPostString('branch_of_service');
 
-    $courses =
-        trim($_POST['courses'] ?? '');
+    $courses = readPostString('courses');
 
-    $year_graduated =
-        trim($_POST['year_graduated'] ?? '');
+    $year_graduated = readPostString('year_graduated');
 
-    $standing =
-        trim($_POST['standing'] ?? '');
+    $standing = readPostString('standing');
 
 
     /*
@@ -273,12 +286,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     |--------------------------------------------------------------------------
     */
 
-    $submittedToken =
-        $_POST['csrf_token'] ?? '';
+    $submittedToken = $_POST['csrf_token'] ?? '';
 
     if (
-        empty($submittedToken) ||
+        !is_string($submittedToken) ||
+        $submittedToken === '' ||
         empty($_SESSION['csrf_token']) ||
+        !is_string($_SESSION['csrf_token']) ||
         !hash_equals(
             $_SESSION['csrf_token'],
             $submittedToken
@@ -335,6 +349,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $errorMessage =
                 "All fields are required.";
+
+        }
+
+        elseif (
+            textLength($name) > 255 ||
+            textLength($serial_number) > 100 ||
+            textLength($courses) > 255 ||
+            textLength($standing) > 100
+        ) {
+
+            $errorMessage =
+                "Some fields are too long. Shorten the name, serial number, course, or standing and try again.";
 
         }
 

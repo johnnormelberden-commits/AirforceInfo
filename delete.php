@@ -20,25 +20,27 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit('Method not allowed.');
 }
 
-$submittedToken = (string) ($_POST['csrf_token'] ?? '');
+$submittedToken = $_POST['csrf_token'] ?? '';
 if (
     empty($_SESSION['csrf_token']) ||
+    !is_string($_SESSION['csrf_token']) ||
+    !is_string($submittedToken) ||
     $submittedToken === '' ||
-    !hash_equals((string) $_SESSION['csrf_token'], $submittedToken)
+    !hash_equals($_SESSION['csrf_token'], $submittedToken)
 ) {
     header('Location: personnel.php?error=csrf');
     exit;
 }
 
-$idValue = (string) ($_POST['id'] ?? '');
-if (!ctype_digit($idValue) || (int) $idValue <= 0) {
+$idValue = $_POST['id'] ?? '';
+if (!is_string($idValue) || !ctype_digit($idValue) || (int) $idValue <= 0) {
     header('Location: personnel.php?error=invalid_id');
     exit;
 }
 
-require_once __DIR__ . '/db.php';
-
 try {
+    require_once __DIR__ . '/db.php';
+
     $stmt = $connection->prepare(
         'DELETE FROM military_personnel WHERE id = :id'
     );
@@ -51,7 +53,7 @@ try {
 
     header('Location: personnel.php?deleted=1');
     exit;
-} catch (PDOException $e) {
+} catch (Throwable $e) {
     error_log('Personnel deletion failed: ' . $e->getMessage());
     header('Location: personnel.php?error=delete_failed');
     exit;
