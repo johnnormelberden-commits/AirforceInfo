@@ -2318,7 +2318,7 @@ a {
 
     width: 100% !important;
 
-    min-width: 1238px !important;
+    min-width: 1123px !important;
 
     table-layout: fixed;
 
@@ -2668,15 +2668,13 @@ a {
 .personnel-table thead th.actions-column,
 .personnel-table tbody td.actions-column {
 
-    position: sticky;
+    width: 105px !important;
 
-    right: 0;
-
-    width: 220px !important;
-
-    min-width: 220px !important;
+    min-width: 105px !important;
 
     white-space: nowrap;
+
+    text-align: center;
 
 }
 
@@ -2690,13 +2688,7 @@ a {
 
 .personnel-table tbody td.actions-column {
 
-    z-index: 2;
-
     background: var(--bg-table) !important;
-
-    box-shadow: -8px 0 12px rgba(0, 0, 0, 0.14);
-
-    overflow: visible;
 
 }
 
@@ -2706,6 +2698,317 @@ a {
     visibility: visible !important;
 
     opacity: 1 !important;
+
+}
+
+
+/* =========================================================
+   PERSONNEL RECORDS PAGE TABLE LAYOUT
+   ========================================================= */
+
+.personnel-records-page .content-card {
+
+    overflow: visible;
+
+    border: 0;
+
+    background: transparent !important;
+
+    box-shadow: none;
+
+}
+
+.personnel-records-page .content-card-header {
+
+    min-height: 0;
+
+    padding: 8px 0 22px;
+
+    border: 0;
+
+    background: transparent !important;
+
+}
+
+.personnel-records-page .content-card-header h2 {
+
+    color: #5da2ff;
+
+    font-size: 30px;
+
+}
+
+.personnel-records-page .content-card-header p {
+
+    color: #bdc9d7;
+
+}
+
+.personnel-records-page .content-card-header .secondary-add-button {
+
+    min-height: 42px;
+
+    border: 0;
+
+    background: linear-gradient(105deg, #0879ec, #08b3cc);
+
+    color: #fff;
+
+}
+
+.personnel-records-page .content-card-header .secondary-add-button:hover {
+
+    background: linear-gradient(105deg, #1689fc, #13c5dc);
+
+    color: #fff;
+
+}
+
+.personnel-records-page .table-container {
+
+    padding: 0;
+
+    border-radius: 11px;
+
+    background: transparent !important;
+
+}
+
+.personnel-records-page .datatable-top {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 18px;
+
+    margin: 0 0 16px;
+
+    color: #e1e8f0;
+
+}
+
+.personnel-records-page .dataTables_length label,
+.personnel-records-page .dataTables_filter label {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    margin: 0;
+
+    color: #e1e8f0;
+
+    white-space: nowrap;
+
+}
+
+.personnel-records-page .dataTables_length select,
+.personnel-records-page .dataTables_filter input {
+
+    min-height: 38px;
+
+    border: 1px solid #c8d1dc !important;
+
+    border-radius: 5px !important;
+
+    background: #fff !important;
+
+    color: #172231 !important;
+
+}
+
+.personnel-records-page .dataTables_filter input {
+
+    width: min(240px, 40vw);
+
+    margin-left: 0 !important;
+
+}
+
+.personnel-records-page .personnel-table {
+
+    min-width: 1123px !important;
+
+    margin-top: 0 !important;
+
+    border-radius: 10px;
+
+    background: #f3f4f6;
+
+}
+
+.personnel-records-page .personnel-table thead th {
+
+    background: #274a70 !important;
+
+    color: #69aaff !important;
+
+    font-size: 12px !important;
+
+    line-height: 1.35;
+
+}
+
+.personnel-records-page .personnel-table tbody td {
+
+    background: #f5f5f5 !important;
+
+    color: #182432 !important;
+
+    font-size: 14px;
+
+}
+
+.personnel-records-page .personnel-table tbody tr:nth-child(even) td {
+
+    background: #e9ecef !important;
+
+}
+
+.personnel-records-page .personnel-table tbody tr:hover td {
+
+    background: #dcecff !important;
+
+    color: #182432 !important;
+
+}
+
+.personnel-records-page .standing-badge {
+
+    background: #dcefe4;
+
+    color: #17643b;
+
+}
+
+.personnel-records-page .standing-badge.inactive {
+
+    background: #f7dfe1;
+
+    color: #8d2632;
+
+}
+
+.personnel-records-page .person-name,
+.personnel-records-page .rank-text {
+
+    color: #182432 !important;
+
+}
+
+.personnel-records-page .date-cell {
+
+    color: #293747 !important;
+
+}
+
+.personnel-records-page .id-badge {
+
+    padding: 0;
+
+    background: transparent;
+
+    color: #182432;
+
+}
+
+.personnel-records-page .action-buttons {
+
+    flex-direction: column;
+
+    align-items: center;
+
+    gap: 4px;
+
+}
+
+.personnel-records-page .action-btn {
+
+    width: 70px;
+
+    min-width: 70px;
+
+    height: 30px;
+
+    padding: 0 6px;
+
+    border: 0;
+
+    border-radius: 5px;
+
+    color: #fff !important;
+
+    font-size: 12px;
+
+}
+
+.personnel-records-page .action-btn.edit {
+
+    background: #078bef;
+
+}
+
+.personnel-records-page .action-btn.edit:hover {
+
+    background: #006fca;
+
+}
+
+.personnel-records-page .action-btn.delete {
+
+    background: #dc3545;
+
+}
+
+.personnel-records-page .action-btn.delete:hover {
+
+    background: #bb2434;
+
+}
+
+.personnel-records-page .datatable-bottom {
+
+    display: flex;
+
+    align-items: flex-start;
+
+    justify-content: space-between;
+
+    gap: 16px;
+
+    padding-top: 14px;
+
+    color: #e1e8f0;
+
+}
+
+@media (max-width: 700px) {
+
+    .personnel-records-page .datatable-top,
+    .personnel-records-page .datatable-bottom {
+
+        align-items: stretch;
+
+        flex-direction: column;
+
+    }
+
+    .personnel-records-page .dataTables_filter {
+
+        text-align: left;
+
+    }
+
+    .personnel-records-page .dataTables_filter input {
+
+        width: min(240px, 65vw);
+
+    }
 
 }
 

@@ -334,15 +334,10 @@
                     personnelTable =
                         $("#personnelTable").DataTable({
 
-                            /*
-                             * Hide the DataTables Buttons.
-                             *
-                             * We use the custom
-                             * "Copy File" sidebar instead.
-                             */
+                            /* Keep the page-size and search controls together. */
 
                             dom:
-                                '<"datatable-top"l>' +
+                                '<"datatable-top"lf>' +
                                 'rt' +
                                 '<"datatable-bottom"ip>',
 
@@ -370,6 +365,10 @@
 
 
                             searching: true,
+
+                            search: {
+                                search: document.getElementById("personnelTable")?.dataset.search || ""
+                            },
 
                             stateSave: false,
 
@@ -617,30 +616,6 @@
                             ]
 
                         });
-
-
-                    const personnelSearchInput =
-                        document.getElementById("personnelSearch");
-                    const clearPersonnelSearch =
-                        document.getElementById("clearPersonnelSearch");
-
-                    if (personnelSearchInput) {
-                        personnelSearchInput.addEventListener("input", function () {
-                            personnelTable.search(this.value).draw();
-                        });
-
-                        if (personnelSearchInput.value.trim() !== "") {
-                            personnelTable.search(personnelSearchInput.value).draw();
-                        }
-                    }
-
-                    if (clearPersonnelSearch && personnelSearchInput) {
-                        clearPersonnelSearch.addEventListener("click", function () {
-                            personnelSearchInput.value = "";
-                            personnelTable.search("").draw();
-                            personnelSearchInput.focus();
-                        });
-                    }
 
 
                     /* =====================================

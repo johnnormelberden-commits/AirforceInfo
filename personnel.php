@@ -201,13 +201,13 @@ try {
 
     <link
         rel="stylesheet"
-        href="css/dashboard.css?v=6"
+        href="css/dashboard.css?v=7"
     >
 
 </head>
 
 
-<body>
+<body class="personnel-records-page">
 
 
 <!-- =========================================================
@@ -745,17 +745,11 @@ try {
 
                 <div>
 
-                    <div class="section-label">
-                        DATABASE RECORDS
-                    </div>
-
                     <h2>
-                        Military Personnel
+                        Military Personnel Information
                     </h2>
 
-                    <p>
-                        Search records, edit details to update them, or delete a record.
-                    </p>
+                    <p>Manage personnel records. Choose Update to edit a record or Delete to remove it.</p>
 
                 </div>
 
@@ -767,37 +761,10 @@ try {
 
                     <i class="bi bi-person-plus-fill"></i>
 
-                    Add Personnel
+                    Add New Military Personnel Information
 
                 </a>
 
-            </div>
-
-
-            <!-- =================================================
-                 PERSONNEL SEARCH
-            ================================================== -->
-
-            <div class="personnel-search-toolbar" role="search">
-                <div class="personnel-search-copy">
-                    <label for="personnelSearch">Find personnel</label>
-                    <small id="personnelSearchHelp">Search by rank, name, serial number, branch, course, year, or standing.</small>
-                </div>
-                <div class="personnel-search-field">
-                    <div class="personnel-search-input-wrap">
-                        <i class="bi bi-search" aria-hidden="true"></i>
-                        <input
-                            type="search"
-                            id="personnelSearch"
-                            class="personnel-search-input"
-                            placeholder="Search rank, name, serial number, branch, course..."
-                            value="<?= htmlspecialchars((string) ($_GET['search'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>"
-                            autocomplete="off"
-                            aria-describedby="personnelSearchHelp"
-                        >
-                        <button type="button" id="clearPersonnelSearch" class="personnel-search-clear">Clear</button>
-                    </div>
-                </div>
             </div>
 
 
@@ -811,6 +778,7 @@ try {
                 <table
                     id="personnelTable"
                     class="table personnel-table"
+                    data-search="<?= htmlspecialchars((string) ($_GET['search'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>"
                 >
 
                     <colgroup>
@@ -824,7 +792,7 @@ try {
                         <col style="width: 84px">
                         <col style="width: 108px">
                         <col style="width: 108px">
-                        <col style="width: 220px">
+                        <col style="width: 105px">
                     </colgroup>
 
 
@@ -852,7 +820,7 @@ try {
 
                             <th>Updated At</th>
 
-                            <th class="actions-column">Actions</th>
+                            <th class="actions-column">Action</th>
 
                         </tr>
 
@@ -1106,7 +1074,7 @@ try {
                                     >
 
                                         <i class="bi bi-pencil" aria-hidden="true"></i>
-                                        <span>Edit</span>
+                                        <span>Update</span>
 
                                     </a>
 
@@ -1330,7 +1298,7 @@ try {
 ========================================================= -->
 
 <script
-    src="js/dashboard.js?v=4"
+    src="js/dashboard.js?v=5"
 ></script>
 
 <script>
