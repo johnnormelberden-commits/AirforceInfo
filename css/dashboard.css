@@ -1944,16 +1944,26 @@ a {
     gap:
         7px;
 
+    flex-wrap: nowrap;
+
+    white-space: nowrap;
+
 }
 
 
 .action-btn {
 
-    width:
-        36px;
+    min-width:
+        72px;
 
     height:
         36px;
+
+    padding:
+        0 10px;
+
+    gap:
+        6px;
 
     border-radius:
         8px;
@@ -2027,6 +2037,37 @@ a {
 
     color:
         #ff918e;
+
+}
+
+
+/* Keep row actions available while scrolling a wide personnel table. */
+.personnel-table thead th.actions-column,
+.personnel-table tbody td.actions-column {
+
+    position: sticky;
+
+    right: 0;
+
+    white-space: nowrap;
+
+}
+
+.personnel-table thead th.actions-column {
+
+    z-index: 3;
+
+    background: var(--bg-table-head) !important;
+
+}
+
+.personnel-table tbody td.actions-column {
+
+    z-index: 2;
+
+    background: var(--bg-table) !important;
+
+    box-shadow: -8px 0 12px rgba(0, 0, 0, 0.14);
 
 }
 

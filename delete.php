@@ -44,6 +44,11 @@ try {
     );
     $stmt->execute([':id' => (int) $idValue]);
 
+    if ($stmt->rowCount() !== 1) {
+        header('Location: index.php?error=record_not_found');
+        exit;
+    }
+
     header('Location: index.php?deleted=1');
     exit;
 } catch (PDOException $e) {

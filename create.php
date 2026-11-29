@@ -153,7 +153,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
              * ==================================================
              */
 
-            header("Location: index.php");
+            header("Location: index.php?created=1");
             exit;
 
         } catch (PDOException $e) {

@@ -729,6 +729,34 @@ try {
 
         <?php endif; ?>
 
+        <?php if (isset($_GET['error'])): ?>
+
+            <div class="alert alert-danger" role="alert">
+
+                <?php
+                switch ((string) $_GET['error']) {
+                    case 'csrf':
+                        echo 'Your session expired. Refresh the page and try again.';
+                        break;
+                    case 'invalid_id':
+                        echo 'The selected personnel record ID is invalid.';
+                        break;
+                    case 'record_not_found':
+                        echo 'That personnel record no longer exists.';
+                        break;
+                    case 'delete_failed':
+                        echo 'The personnel record could not be deleted. Please try again.';
+                        break;
+                    default:
+                        echo 'The requested action could not be completed.';
+                        break;
+                }
+                ?>
+
+            </div>
+
+        <?php endif; ?>
+
 
         <!-- =================================================
              DATABASE ERROR
@@ -939,7 +967,7 @@ try {
 
                             <th>Updated At</th>
 
-                            <th>Action</th>
+                            <th class="actions-column">Actions</th>
 
                         </tr>
 
@@ -1176,7 +1204,7 @@ try {
 
                             <!-- ACTION -->
 
-                            <td>
+                            <td class="actions-column">
 
                                 <div class="action-buttons">
 
@@ -1189,9 +1217,11 @@ try {
                                         ); ?>"
                                         class="action-btn edit"
                                         title="Edit"
+                                        aria-label="Edit <?= htmlspecialchars($row['name'] ?? 'personnel record', ENT_QUOTES, 'UTF-8'); ?>"
                                     >
 
-                                        <i class="bi bi-pencil"></i>
+                                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                                        <span>Edit</span>
 
                                     </a>
 
@@ -1212,9 +1242,11 @@ try {
                                             'UTF-8'
                                         ); ?>"
                                         title="Delete"
+                                        aria-label="Delete <?= htmlspecialchars($row['name'] ?? 'personnel record', ENT_QUOTES, 'UTF-8'); ?>"
                                     >
 
-                                        <i class="bi bi-trash"></i>
+                                        <i class="bi bi-trash" aria-hidden="true"></i>
+                                        <span>Delete</span>
 
                                     </button>
 
