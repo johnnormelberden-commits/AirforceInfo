@@ -75,6 +75,13 @@ function sendEmailThroughGoogleRelay(
 
     $result = json_decode($response, true);
     if (!is_array($result) || ($result['ok'] ?? false) !== true) {
-        throw new MailRelayException('The Google email relay rejected the email request.');
+        $reason = is_array($result) && is_string($result['error'] ?? null)
+            ? $result['error']
+            : 'invalid_response';
+        $safeReasons = ['unauthorized', 'invalid_request', 'daily_quota_exceeded', 'send_failed', 'invalid_response'];
+        if (!in_array($reason, $safeReasons, true)) {
+            $reason = 'unknown';
+        }
+        throw new MailRelayException('The Google email relay rejected the email request (reason: ' . $reason . ').');
     }
 }
