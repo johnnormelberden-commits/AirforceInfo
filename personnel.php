@@ -201,7 +201,7 @@ try {
 
     <link
         rel="stylesheet"
-        href="css/dashboard.css?v=7"
+        href="css/dashboard.css?v=8"
     >
 
 </head>
@@ -768,6 +768,24 @@ try {
             </div>
 
 
+            <div class="personnel-fallback-controls" id="personnelFallbackControls" hidden>
+                <label class="fallback-page-size">Show
+                    <select id="personnelPageSize" aria-label="Rows per page">
+                        <option value="5" selected>5</option>
+                        <option value="10">10</option>
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                        <option value="all">All</option>
+                    </select>
+                    entries
+                </label>
+                <label class="fallback-search">Search:
+                    <input id="personnelFallbackSearch" type="search" placeholder="Search personnel..." value="<?= htmlspecialchars((string) ($_GET['search'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>">
+                </label>
+            </div>
+
+
             <!-- =================================================
                  TABLE
             ================================================== -->
@@ -1059,7 +1077,7 @@ try {
 
                             <td class="actions-column">
 
-                                <div class="action-buttons">
+                                <div class="action-buttons" style="display:flex;flex-direction:column;align-items:center;gap:4px;">
 
 
                                     <!-- EDIT -->
@@ -1071,6 +1089,7 @@ try {
                                         class="action-btn edit"
                                         title="Edit"
                                         aria-label="Edit <?= htmlspecialchars($row['name'] ?? 'personnel record', ENT_QUOTES, 'UTF-8'); ?>"
+                                        style="display:inline-flex;align-items:center;justify-content:center;width:70px;height:30px;padding:0 6px;border:0;border-radius:5px;background:#078bef;color:#fff;text-decoration:none;font-size:12px;"
                                     >
 
                                         <i class="bi bi-pencil" aria-hidden="true"></i>
@@ -1096,6 +1115,7 @@ try {
                                         ); ?>"
                                         title="Delete"
                                         aria-label="Delete <?= htmlspecialchars($row['name'] ?? 'personnel record', ENT_QUOTES, 'UTF-8'); ?>"
+                                        style="display:inline-flex;align-items:center;justify-content:center;width:70px;height:30px;padding:0 6px;border:0;border-radius:5px;background:#dc3545;color:#fff;font-size:12px;"
                                     >
 
                                         <i class="bi bi-trash" aria-hidden="true"></i>
@@ -1135,6 +1155,11 @@ try {
 
                 </table>
 
+            </div>
+
+            <div class="personnel-fallback-footer" id="personnelFallbackFooter" hidden>
+                <span id="personnelFallbackInfo" aria-live="polite"></span>
+                <nav id="personnelFallbackPagination" aria-label="Personnel record pages"></nav>
             </div>
 
         </section>
@@ -1298,8 +1323,10 @@ try {
 ========================================================= -->
 
 <script
-    src="js/dashboard.js?v=5"
+    src="js/dashboard.js?v=6"
 ></script>
+
+<script src="js/personnel-table-fallback.js?v=2"></script>
 
 <script>
 document.querySelectorAll('.btn-delete').forEach((button) => {

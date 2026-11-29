@@ -2790,6 +2790,141 @@ a {
 
 }
 
+.personnel-fallback-controls,
+.personnel-fallback-footer {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 18px;
+
+    color: #e1e8f0;
+
+}
+
+.personnel-fallback-controls[hidden],
+.personnel-fallback-footer[hidden] {
+
+    display: none !important;
+
+}
+
+.personnel-fallback-controls {
+
+    margin: 0 0 16px;
+
+}
+
+.personnel-fallback-controls label {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    margin: 0;
+
+    white-space: nowrap;
+
+}
+
+.personnel-fallback-controls select,
+.personnel-fallback-controls input {
+
+    min-height: 38px;
+
+    border: 1px solid #c8d1dc;
+
+    border-radius: 5px;
+
+    background: #fff;
+
+    color: #172231;
+
+    padding: 6px 10px;
+
+}
+
+.personnel-fallback-controls input {
+
+    width: min(240px, 40vw);
+
+}
+
+.personnel-fallback-footer {
+
+    align-items: flex-start;
+
+    padding-top: 14px;
+
+}
+
+.personnel-fallback-footer nav {
+
+    display: flex;
+
+    flex-wrap: wrap;
+
+    justify-content: flex-end;
+
+}
+
+.fallback-page-button {
+
+    min-width: 38px;
+
+    min-height: 40px;
+
+    padding: 7px 11px;
+
+    border: 1px solid #d4d9e0;
+
+    background: #fff;
+
+    color: #176ec4;
+
+}
+
+.fallback-page-button:first-child {
+
+    border-radius: 6px 0 0 6px;
+
+}
+
+.fallback-page-button:last-child {
+
+    border-radius: 0 6px 6px 0;
+
+}
+
+.fallback-page-button.active {
+
+    background: #0879ec;
+
+    color: #fff;
+
+}
+
+.fallback-page-button:disabled {
+
+    color: #7c8793;
+
+    cursor: not-allowed;
+
+}
+
+.fallback-empty-row td {
+
+    padding: 24px !important;
+
+    text-align: center;
+
+}
+
 .personnel-records-page .dataTables_length label,
 .personnel-records-page .dataTables_filter label {
 
@@ -3005,6 +3140,21 @@ a {
     }
 
     .personnel-records-page .dataTables_filter input {
+
+        width: min(240px, 65vw);
+
+    }
+
+    .personnel-fallback-controls,
+    .personnel-fallback-footer {
+
+        align-items: flex-start;
+
+        flex-direction: column;
+
+    }
+
+    .personnel-fallback-controls input {
 
         width: min(240px, 65vw);
 
