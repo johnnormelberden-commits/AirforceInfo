@@ -3330,6 +3330,113 @@ a {
     scrollbar-width: thin;
 }
 
+.personnel-records-page .table-container {
+    display: none !important;
+}
+
+.personnel-list-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid #24364d;
+    border-radius: 12px;
+    scrollbar-color: #385575 #0d1725;
+    scrollbar-width: thin;
+}
+
+.personnel-list-grid {
+    min-width: 1323px;
+    color: #182432;
+}
+
+.personnel-list-header,
+.personnel-list-row {
+    display: grid;
+    grid-template-columns: 72px 118px 160px 122px 155px 112px 122px 100px 126px 126px 110px;
+    width: 1323px;
+}
+
+.personnel-list-header {
+    min-height: 78px;
+    align-items: end;
+    background: #274a70;
+    color: #69aaff;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .45px;
+    text-transform: uppercase;
+}
+
+.personnel-list-header > div,
+.personnel-list-row > div {
+    min-width: 0;
+    padding: 15px 12px;
+    overflow-wrap: anywhere;
+}
+
+.personnel-list-row {
+    min-height: 112px;
+    align-items: center;
+    background: #f5f5f5;
+    border-bottom: 1px solid #d8dee6;
+    color: #182432;
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.personnel-list-row:nth-child(odd) {
+    background: #e9ecef;
+}
+
+.personnel-list-row:hover {
+    background: #dcecff;
+}
+
+.personnel-list-id,
+.personnel-list-name {
+    font-weight: 700;
+}
+
+.personnel-list-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+.personnel-list-actions .action-btn {
+    width: 72px;
+    min-height: 30px;
+    padding: 5px 7px;
+    border: 0;
+    border-radius: 5px;
+    color: #fff !important;
+    font-size: 12px;
+    text-align: center;
+    text-decoration: none;
+}
+
+.personnel-list-actions .action-btn.edit {
+    background: #078bef;
+}
+
+.personnel-list-actions .action-btn.delete {
+    background: #dc3545;
+}
+
+.personnel-list-empty {
+    display: grid;
+    min-height: 120px;
+    place-items: center;
+    background: #f5f5f5;
+    color: #26384b;
+    text-align: center;
+}
+
+.personnel-list-empty > div {
+    grid-column: 1 / -1;
+    padding: 24px;
+}
+
 .personnel-records-page .personnel-table {
     min-width: 1323px !important;
     display: table !important;

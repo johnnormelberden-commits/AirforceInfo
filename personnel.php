@@ -197,7 +197,7 @@ try {
 
     <link
         rel="stylesheet"
-        href="css/dashboard.css?v=15"
+        href="css/dashboard.css?v=16"
     >
 
 </head>
@@ -774,6 +774,49 @@ try {
                     <a class="personnel-search-clear" href="personnel.php">Show all <?= $personnelRecordCount; ?> records</a>
                 <?php endif; ?>
             </form>
+
+
+            <!-- Server-rendered records view, independent of table plugins. -->
+            <div class="personnel-list-scroll">
+                <div class="personnel-list-grid" role="table" aria-label="Military personnel records">
+                    <div class="personnel-list-header" role="row">
+                        <div role="columnheader">ID</div>
+                        <div role="columnheader">Rank</div>
+                        <div role="columnheader">Name</div>
+                        <div role="columnheader">Serial Number</div>
+                        <div role="columnheader">Branch of Service</div>
+                        <div role="columnheader">Courses</div>
+                        <div role="columnheader">Year Graduated</div>
+                        <div role="columnheader">Standing</div>
+                        <div role="columnheader">Created At</div>
+                        <div role="columnheader">Updated At</div>
+                        <div role="columnheader">Actions</div>
+                    </div>
+                    <?php foreach ($personnel as $row): ?>
+                        <div class="personnel-list-row" role="row">
+                            <div role="cell" class="personnel-list-id"><?= htmlspecialchars((string) $row['id'], ENT_QUOTES, 'UTF-8'); ?></div>
+                            <div role="cell"><?= htmlspecialchars((string) ($row['rank'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></div>
+                            <div role="cell" class="personnel-list-name"><?= htmlspecialchars((string) ($row['name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></div>
+                            <div role="cell"><?= htmlspecialchars((string) ($row['serial_number'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></div>
+                            <div role="cell"><?= htmlspecialchars((string) ($row['branch_of_service'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></div>
+                            <div role="cell"><?= htmlspecialchars((string) ($row['courses'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></div>
+                            <div role="cell"><?= htmlspecialchars((string) ($row['year_graduated'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></div>
+                            <div role="cell"><span class="standing-badge"><?= htmlspecialchars((string) ($row['standing'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></span></div>
+                            <div role="cell"><?= !empty($row['created_at']) && strtotime((string) $row['created_at']) !== false ? htmlspecialchars(date('M d, Y', strtotime((string) $row['created_at'])), ENT_QUOTES, 'UTF-8') : '—'; ?></div>
+                            <div role="cell"><?= !empty($row['updated_at']) && strtotime((string) $row['updated_at']) !== false ? htmlspecialchars(date('M d, Y', strtotime((string) $row['updated_at'])), ENT_QUOTES, 'UTF-8') : '—'; ?></div>
+                            <div role="cell" class="personnel-list-actions">
+                                <a class="action-btn edit" href="edit.php?id=<?= urlencode((string) $row['id']); ?>" aria-label="Edit <?= htmlspecialchars((string) ($row['name'] ?? 'personnel record'), ENT_QUOTES, 'UTF-8'); ?>">Update</a>
+                                <button type="button" class="action-btn delete btn-delete" data-id="<?= htmlspecialchars((string) $row['id'], ENT_QUOTES, 'UTF-8'); ?>" data-name="<?= htmlspecialchars((string) ($row['name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>">Delete</button>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                    <?php if (empty($personnel) && !$databaseError): ?>
+                        <div class="personnel-list-empty" role="row">
+                            <div role="cell"><?= $searchTerm !== '' ? 'No matching personnel. Try a different search.' : 'No personnel records yet.'; ?></div>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            </div>
 
 
             <!-- =================================================
