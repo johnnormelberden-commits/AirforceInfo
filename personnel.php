@@ -197,7 +197,7 @@ try {
 
     <link
         rel="stylesheet"
-        href="css/dashboard.css?v=12"
+        href="css/dashboard.css?v=13"
     >
 
 </head>
@@ -753,6 +753,14 @@ try {
             </div>
 
 
+            <p class="personnel-results-count"><i class="bi bi-list-check" aria-hidden="true"></i>
+                <?php if ($searchTerm !== ''): ?>
+                    Showing <strong><?= count($personnel); ?></strong> matching record<?= count($personnel) === 1 ? '' : 's'; ?> of <strong><?= $personnelRecordCount; ?></strong> total personnel records.
+                <?php else: ?>
+                    Showing all <strong><?= count($personnel); ?></strong> of <strong><?= $personnelRecordCount; ?></strong> personnel records.
+                <?php endif; ?>
+            </p>
+
             <form class="personnel-fallback-controls" id="personnelFallbackControls" method="GET" action="personnel.php" role="search">
                 <div class="personnel-search-group">
                     <label class="fallback-search" for="personnelSearch">Search personnel</label>
@@ -1141,14 +1149,6 @@ try {
                 </table>
 
             </div>
-
-            <p class="personnel-results-count"><i class="bi bi-list-check" aria-hidden="true"></i>
-                <?php if ($searchTerm !== ''): ?>
-                    Showing <strong><?= count($personnel); ?></strong> matching record<?= count($personnel) === 1 ? '' : 's'; ?> of <strong><?= $personnelRecordCount; ?></strong> total personnel records.
-                <?php else: ?>
-                    Showing all <strong><?= count($personnel); ?></strong> of <strong><?= $personnelRecordCount; ?></strong> personnel records.
-                <?php endif; ?>
-            </p>
 
         </section>
 

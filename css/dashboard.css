@@ -3383,7 +3383,7 @@ a {
     display: flex;
     align-items: center;
     gap: 7px;
-    margin: 12px 2px 0;
+    margin: 0 2px 12px;
     color: #92a5bc;
     font-size: 13px;
 }
