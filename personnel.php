@@ -798,6 +798,7 @@ try {
                 <table
                     id="personnelTable"
                     class="table personnel-table"
+                    data-record-count="<?= $personnelRecordCount; ?>"
                     data-search="<?= htmlspecialchars((string) ($_GET['search'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>"
                 >
 
@@ -1328,7 +1329,7 @@ try {
     src="js/dashboard.js?v=7"
 ></script>
 
-<script src="js/personnel-table-fallback.js?v=3"></script>
+<script src="js/personnel-table-fallback.js?v=4"></script>
 
 <script>
 document.querySelectorAll('.btn-delete').forEach((button) => {
