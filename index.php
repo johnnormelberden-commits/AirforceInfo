@@ -255,7 +255,7 @@ try {
 
     <link
         rel="stylesheet"
-        href="css/dashboard.css?v=2"
+        href="css/dashboard.css?v=3"
     >
 
 </head>

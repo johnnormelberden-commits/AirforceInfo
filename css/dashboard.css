@@ -2049,6 +2049,10 @@ a {
 
     right: 0;
 
+    width: 170px !important;
+
+    min-width: 170px !important;
+
     white-space: nowrap;
 
 }
