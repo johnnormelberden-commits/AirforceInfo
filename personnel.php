@@ -63,6 +63,9 @@ require_once 'db.php';
 */
 
 $personnel = [];
+$searchTerm = isset($_GET['search']) && is_string($_GET['search'])
+    ? trim($_GET['search'])
+    : '';
 
 $databaseError = false;
 $databaseErrorMessage = "";
@@ -86,7 +89,7 @@ try {
     |
     */
 
-    $stmt = $connection->query("
+    $sql = "
         SELECT
             id,
             `rank`,
@@ -99,9 +102,18 @@ try {
             created_at,
             updated_at
         FROM military_personnel
-        ORDER BY id DESC
-    ");
+    ";
 
+    if ($searchTerm !== '') {
+        $sql .= "
+            WHERE CONCAT_WS(' ', id, `rank`, name, serial_number,
+                branch_of_service, courses, year_graduated, standing) LIKE :search
+        ";
+    }
+
+    $sql .= ' ORDER BY id DESC';
+    $stmt = $connection->prepare($sql);
+    $stmt->execute($searchTerm === '' ? [] : [':search' => '%' . $searchTerm . '%']);
     $personnel = $stmt->fetchAll(PDO::FETCH_ASSOC);
     $personnelRecordCount = count($personnel);
 
@@ -750,22 +762,17 @@ try {
             </div>
 
 
-            <div class="personnel-fallback-controls" id="personnelFallbackControls" hidden>
-                <label class="fallback-page-size">Show
-                    <select id="personnelPageSize" aria-label="Rows per page">
-                        <option value="5">5</option>
-                        <option value="10">10</option>
-                        <option value="25">25</option>
-                        <option value="50">50</option>
-                        <option value="100">100</option>
-                        <option value="all" selected>All</option>
-                    </select>
-                    entries
+            <form class="personnel-fallback-controls" id="personnelFallbackControls" method="GET" action="personnel.php" role="search">
+                <label class="fallback-search" for="personnelSearch">Search:
+                    <input id="personnelSearch" name="search" type="search" placeholder="Search personnel..." value="<?= htmlspecialchars($searchTerm, ENT_QUOTES, 'UTF-8'); ?>">
                 </label>
-                <label class="fallback-search">Search:
-                    <input id="personnelFallbackSearch" type="search" placeholder="Search personnel..." value="">
-                </label>
-            </div>
+                <div class="personnel-search-actions">
+                    <button type="submit" class="fallback-page-button">Search</button>
+                    <?php if ($searchTerm !== ''): ?>
+                        <a class="fallback-page-button" href="personnel.php">Clear</a>
+                    <?php endif; ?>
+                </div>
+            </form>
 
 
             <!-- =================================================
@@ -778,8 +785,6 @@ try {
                 <table
                     id="personnelTable"
                     class="table personnel-table"
-                    data-record-count="<?= $personnelRecordCount; ?>"
-                    data-search=""
                 >
 
                     <colgroup>
@@ -1140,10 +1145,7 @@ try {
 
             </div>
 
-            <div class="personnel-fallback-footer" id="personnelFallbackFooter" hidden>
-                <span id="personnelFallbackInfo" aria-live="polite"></span>
-                <nav id="personnelFallbackPagination" aria-label="Personnel record pages"></nav>
-            </div>
+            <p class="personnel-results-count">Showing <?= count($personnel); ?> record<?= count($personnel) === 1 ? '' : 's'; ?><?= $searchTerm === '' ? ' from all personnel records.' : ' matching your search.'; ?></p>
 
         </section>
 
@@ -1256,9 +1258,34 @@ try {
     src="js/dashboard.js?v=8"
 ></script>
 
-<script src="js/personnel-table-fallback.js?v=5"></script>
-
 <script>
+const exportPersonnelCsv = () => {
+    const table = document.getElementById('personnelTable');
+    const rows = Array.from(table.querySelectorAll('tr'));
+    const csv = '\uFEFF' + rows.map((row) =>
+        Array.from(row.cells).slice(0, -1).map((cell) =>
+            '"' + (cell.innerText || cell.textContent || '').trim().replace(/"/g, '""') + '"'
+        ).join(',')
+    ).join('\r\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'CMO_Training_Squadron_Personnel.csv';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+document.getElementById('exportExcel')?.addEventListener('click', (event) => {
+    event.preventDefault();
+    exportPersonnelCsv();
+});
+['exportPDF', 'exportPrint'].forEach((id) => {
+    document.getElementById(id)?.addEventListener('click', (event) => {
+        event.preventDefault();
+        window.print();
+    });
+});
+
 document.querySelectorAll('.btn-delete').forEach((button) => {
     button.addEventListener('click', () => {
         document.getElementById('deleteRecordId').value = button.dataset.id || '';
