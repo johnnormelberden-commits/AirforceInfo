@@ -201,7 +201,7 @@ try {
 
     <link
         rel="stylesheet"
-        href="css/dashboard.css?v=5"
+        href="css/dashboard.css?v=6"
     >
 
 </head>
@@ -754,7 +754,7 @@ try {
                     </h2>
 
                     <p>
-                        View and manage registered military personnel information.
+                        Search records, edit details to update them, or delete a record.
                     </p>
 
                 </div>
@@ -779,8 +779,11 @@ try {
             ================================================== -->
 
             <div class="personnel-search-toolbar" role="search">
-                <div class="personnel-search-field">
+                <div class="personnel-search-copy">
                     <label for="personnelSearch">Find personnel</label>
+                    <small id="personnelSearchHelp">Search by rank, name, serial number, branch, course, year, or standing.</small>
+                </div>
+                <div class="personnel-search-field">
                     <div class="personnel-search-input-wrap">
                         <i class="bi bi-search" aria-hidden="true"></i>
                         <input
@@ -794,7 +797,6 @@ try {
                         >
                         <button type="button" id="clearPersonnelSearch" class="personnel-search-clear">Clear</button>
                     </div>
-                    <small id="personnelSearchHelp">Search across rank, name, serial number, branch, course, year, and standing.</small>
                 </div>
             </div>
 
@@ -810,6 +812,20 @@ try {
                     id="personnelTable"
                     class="table personnel-table"
                 >
+
+                    <colgroup>
+                        <col style="width: 70px">
+                        <col style="width: 100px">
+                        <col style="width: 112px">
+                        <col style="width: 112px">
+                        <col style="width: 142px">
+                        <col style="width: 82px">
+                        <col style="width: 100px">
+                        <col style="width: 84px">
+                        <col style="width: 108px">
+                        <col style="width: 108px">
+                        <col style="width: 220px">
+                    </colgroup>
 
 
                     <thead>

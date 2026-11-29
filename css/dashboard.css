@@ -2104,6 +2104,8 @@ a {
     padding:
         27px 29px 30px;
 
+    min-width: 0;
+
     overflow-x: auto;
 
     background:
@@ -2114,6 +2116,14 @@ a {
 
 /* Personnel table search */
 .personnel-search-toolbar {
+
+    display: grid;
+
+    grid-template-columns: minmax(220px, 0.8fr) minmax(320px, 1.7fr);
+
+    align-items: center;
+
+    gap: 22px;
 
     padding: 22px 29px 0;
 
@@ -2127,11 +2137,21 @@ a {
 
     gap: 7px;
 
-    max-width: 620px;
+    width: 100%;
 
 }
 
-.personnel-search-field label {
+.personnel-search-copy {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 7px;
+
+}
+
+.personnel-search-copy label {
 
     color: #dce6f1;
 
@@ -2201,11 +2221,13 @@ a {
 
 }
 
-.personnel-search-field small {
+.personnel-search-copy small {
 
     color: #8fa3bd;
 
     font-size: 12px;
+
+    line-height: 1.5;
 
 }
 
@@ -2296,6 +2318,10 @@ a {
 
     width: 100% !important;
 
+    min-width: 1238px !important;
+
+    table-layout: fixed;
+
     margin-top:
         20px !important;
 
@@ -2337,7 +2363,9 @@ a {
         uppercase;
 
     white-space:
-        nowrap;
+        normal;
+
+    overflow-wrap: anywhere;
 
 }
 
@@ -2362,6 +2390,8 @@ a {
 
     vertical-align:
         middle;
+
+    overflow-wrap: anywhere;
 
 }
 
@@ -2535,6 +2565,8 @@ a {
     gap:
         7px;
 
+    justify-content: flex-start;
+
     flex-wrap: nowrap;
 
     white-space: nowrap;
@@ -2640,9 +2672,9 @@ a {
 
     right: 0;
 
-    width: 170px !important;
+    width: 220px !important;
 
-    min-width: 170px !important;
+    min-width: 220px !important;
 
     white-space: nowrap;
 
@@ -2663,6 +2695,17 @@ a {
     background: var(--bg-table) !important;
 
     box-shadow: -8px 0 12px rgba(0, 0, 0, 0.14);
+
+    overflow: visible;
+
+}
+
+.actions-column .action-buttons,
+.actions-column .action-btn {
+
+    visibility: visible !important;
+
+    opacity: 1 !important;
 
 }
 
@@ -3301,6 +3344,10 @@ a {
     }
 
     .personnel-search-toolbar {
+
+        grid-template-columns: 1fr;
+
+        gap: 12px;
 
         padding: 18px 18px 0;
 
