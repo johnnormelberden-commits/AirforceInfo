@@ -38,6 +38,10 @@ $isDashboard = (
     $currentPage === 'index.php'
 );
 
+$isPersonnel = (
+    $currentPage === 'personnel.php'
+);
+
 $isStatistics = (
     $currentPage === 'statistics.php'
 );
@@ -171,8 +175,8 @@ $isCopyFile = in_array(
         ================================================== -->
 
         <a
-            href="index.php#personnel"
-            class="nav-item <?= $isDashboard ? 'personnel-nav-active' : ''; ?>"
+            href="personnel.php"
+            class="nav-item <?= $isPersonnel ? 'active personnel-nav-active' : ''; ?>"
         >
 
             <span class="nav-icon">
@@ -250,13 +254,13 @@ $isCopyFile = in_array(
             >
 
                 <a
-                    href="index.php"
+                    href="personnel.php"
                 >
 
                     <i class="bi bi-table"></i>
 
                     <span>
-                        Go to Personnel Table
+                        Open Personnel Records
                     </span>
 
                 </a>

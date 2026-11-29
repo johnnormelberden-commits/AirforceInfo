@@ -117,7 +117,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         !ctype_digit((string) $_GET['id'])
     ) {
 
-        header("Location: index.php");
+        header("Location: personnel.php");
         exit;
 
     }
@@ -128,7 +128,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
 
     if ($id <= 0) {
 
-        header("Location: index.php");
+        header("Location: personnel.php");
         exit;
 
     }
@@ -177,7 +177,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
 
         if (!$row) {
 
-            header("Location: index.php");
+            header("Location: personnel.php");
             exit;
 
         }
@@ -546,7 +546,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         */
 
                         header(
-                            "Location: index.php?updated=1"
+                            "Location: personnel.php?updated=1"
                         );
 
                         exit;
@@ -1862,7 +1862,7 @@ $currentYear =
 
 
                     <a
-                        href="index.php"
+                        href="personnel.php"
                         class="btn-cancel"
                     >
 

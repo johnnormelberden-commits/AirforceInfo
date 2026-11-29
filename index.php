@@ -66,7 +66,19 @@ $totalPersonnel = 0;
 $totalCourses   = 0;
 $totalBranches  = 0;
 
-$personnel = [];
+$calendarEvents = [];
+
+$requestedMonth = trim((string) ($_GET['month'] ?? date('Y-m')));
+$calendarMonth = DateTimeImmutable::createFromFormat('!Y-m', $requestedMonth);
+if (!$calendarMonth || $calendarMonth->format('Y-m') !== $requestedMonth) {
+    $calendarMonth = new DateTimeImmutable('first day of this month');
+}
+
+$monthStart = $calendarMonth->format('Y-m-01');
+$nextMonthStart = $calendarMonth->modify('first day of next month')->format('Y-m-d');
+$calendarMonthLabel = $calendarMonth->format('F Y');
+$previousMonth = $calendarMonth->modify('-1 month')->format('Y-m');
+$nextMonth = $calendarMonth->modify('+1 month')->format('Y-m');
 
 $databaseError = false;
 $databaseErrorMessage = "";
@@ -126,33 +138,21 @@ try {
     $totalBranches = (int) $stmt->fetchColumn();
 
 
-    /*
-    |--------------------------------------------------------------------------
-    | GET PERSONNEL RECORDS
-    |--------------------------------------------------------------------------
-    |
-    | IMPORTANT:
-    | `rank` is enclosed in backticks because this is TiDB/MySQL syntax.
-    |
-    */
-
-    $stmt = $connection->query("
+    $calendarStmt = $connection->prepare("
         SELECT
             id,
-            `rank`,
             name,
-            serial_number,
-            branch_of_service,
-            courses,
-            year_graduated,
-            standing,
-            created_at,
-            updated_at
+            DATE_FORMAT(created_at, '%Y-%m-%d') AS added_date
         FROM military_personnel
-        ORDER BY id DESC
+        WHERE created_at >= :month_start
+          AND created_at < :next_month_start
+        ORDER BY created_at DESC, id DESC
     ");
-
-    $personnel = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $calendarStmt->execute([
+        ':month_start' => $monthStart,
+        ':next_month_start' => $nextMonthStart,
+    ]);
+    $calendarEvents = $calendarStmt->fetchAll(PDO::FETCH_ASSOC);
 
 
 } catch (PDOException $e) {
@@ -168,15 +168,54 @@ try {
 
     $databaseError = true;
 
+    error_log('DASHBOARD DATABASE ERROR: ' . $e->getMessage());
+
     $databaseErrorMessage =
-        "Unable to load personnel records from the database.";
+        "Unable to load dashboard analytics or calendar data.";
 
     $totalPersonnel = 0;
     $totalCourses   = 0;
     $totalBranches  = 0;
 
-    $personnel = [];
+    $calendarEvents = [];
 
+}
+
+$calendarPersonnelByDate = [];
+foreach ($calendarEvents as $calendarEvent) {
+    $addedDate = (string) ($calendarEvent['added_date'] ?? '');
+    if ($addedDate !== '') {
+        $calendarPersonnelByDate[$addedDate][] = $calendarEvent;
+    }
+}
+
+$daysInMonth = (int) $calendarMonth->format('t');
+$leadingCalendarCells = (int) $calendarMonth->format('N') - 1;
+$calendarCells = array_merge(
+    array_fill(0, $leadingCalendarCells, null),
+    range(1, $daysInMonth)
+);
+while (count($calendarCells) % 7 !== 0) {
+    $calendarCells[] = null;
+}
+
+$requestedDay = (string) ($_GET['day'] ?? '');
+$selectedDate = $calendarMonth->format('Y-m') === date('Y-m')
+    ? date('Y-m-d')
+    : $calendarMonth->format('Y-m-01');
+$validRequestedDay = DateTimeImmutable::createFromFormat('!Y-m-d', $requestedDay);
+if (
+    $validRequestedDay &&
+    $validRequestedDay->format('Y-m-d') === $requestedDay &&
+    $validRequestedDay->format('Y-m') === $calendarMonth->format('Y-m')
+) {
+    $selectedDate = $requestedDay;
+}
+$selectedDayPersonnel = $calendarPersonnelByDate[$selectedDate] ?? [];
+$calendarChartValues = [];
+foreach (range(1, $daysInMonth) as $chartDay) {
+    $chartDate = $calendarMonth->format('Y-m') . '-' . str_pad((string) $chartDay, 2, '0', STR_PAD_LEFT);
+    $calendarChartValues[] = count($calendarPersonnelByDate[$chartDate] ?? []);
 }
 
 ?>
@@ -230,32 +269,12 @@ try {
 
 
     <!-- =====================================================
-         DATATABLES
-    ====================================================== -->
-
-    <link
-        rel="stylesheet"
-        href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css"
-    >
-
-
-    <!-- =====================================================
-         DATATABLE BUTTONS
-    ====================================================== -->
-
-    <link
-        rel="stylesheet"
-        href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.bootstrap5.min.css"
-    >
-
-
-    <!-- =====================================================
          DASHBOARD CSS
     ====================================================== -->
 
     <link
         rel="stylesheet"
-        href="css/dashboard.css?v=4"
+        href="css/dashboard.css?v=5"
     >
 
 </head>
@@ -348,7 +367,7 @@ try {
         <!-- MILITARY PERSONNEL -->
 
         <a
-            href="index.php#personnel"
+            href="personnel.php"
             class="nav-item"
         >
 
@@ -380,73 +399,6 @@ try {
 
         </a>
 
-
-        <!-- COPY FILE -->
-
-        <div class="nav-dropdown">
-
-            <button
-                type="button"
-                class="nav-item nav-dropdown-toggle"
-                id="copyFileToggle"
-            >
-
-                <span class="nav-icon">
-                    <i class="bi bi-file-earmark-arrow-down-fill"></i>
-                </span>
-
-                <span>
-                    Copy File
-                </span>
-
-                <i class="bi bi-chevron-down nav-chevron"></i>
-
-            </button>
-
-
-            <div
-                class="nav-submenu"
-                id="copyFileMenu"
-            >
-
-                <a
-                    href="#"
-                    id="exportExcel"
-                >
-
-                    <i class="bi bi-file-earmark-excel"></i>
-
-                    Export to Excel
-
-                </a>
-
-
-                <a
-                    href="#"
-                    id="exportPDF"
-                >
-
-                    <i class="bi bi-file-earmark-pdf"></i>
-
-                    Export to PDF
-
-                </a>
-
-
-                <a
-                    href="#"
-                    id="exportPrint"
-                >
-
-                    <i class="bi bi-printer"></i>
-
-                    Print Table
-
-                </a>
-
-            </div>
-
-        </div>
 
     </nav>
 
@@ -884,518 +836,97 @@ try {
         </section>
 
 
-        <!-- =================================================
-             PERSONNEL SECTION
-        ================================================== -->
-
-        <section
-            class="content-card"
-            id="personnel"
-        >
-
-
-            <!-- CARD HEADER -->
-
-            <div class="content-card-header">
-
-
-                <div>
-
-                    <div class="section-label">
-                        DATABASE RECORDS
+        <section class="dashboard-analytics-grid">
+            <article class="calendar-panel" id="personnelCalendar">
+                <div class="dashboard-panel-heading">
+                    <div>
+                        <span class="section-label">PERSONNEL ACTIVITY</span>
+                        <h2>Added personnel calendar</h2>
+                        <p>Select a date to see who was added.</p>
                     </div>
-
-                    <h2>
-                        Military Personnel
-                    </h2>
-
-                    <p>
-                        View and manage registered military personnel information.
-                    </p>
-
+                    <a class="text-link" href="statistics.php">View full analytics <i class="bi bi-arrow-right"></i></a>
                 </div>
 
-
-                <a
-                    href="create.php"
-                    class="secondary-add-button"
-                >
-
-                    <i class="bi bi-person-plus-fill"></i>
-
-                    Add Personnel
-
-                </a>
-
-            </div>
-
-
-            <!-- =================================================
-                 PERSONNEL SEARCH
-            ================================================== -->
-
-            <div class="personnel-search-toolbar" role="search">
-                <div class="personnel-search-field">
-                    <label for="personnelSearch">Find personnel</label>
-                    <div class="personnel-search-input-wrap">
-                        <i class="bi bi-search" aria-hidden="true"></i>
-                        <input
-                            type="search"
-                            id="personnelSearch"
-                            class="personnel-search-input"
-                            placeholder="Search rank, name, serial number, branch, course..."
-                            autocomplete="off"
-                            aria-describedby="personnelSearchHelp"
-                        >
-                        <button type="button" id="clearPersonnelSearch" class="personnel-search-clear">Clear</button>
-                    </div>
-                    <small id="personnelSearchHelp">Search across rank, name, serial number, branch, course, year, and standing.</small>
+                <div class="calendar-toolbar">
+                    <a class="calendar-nav-button" href="?month=<?= htmlspecialchars($previousMonth, ENT_QUOTES, 'UTF-8'); ?>#personnelCalendar" aria-label="Previous month"><i class="bi bi-chevron-left"></i></a>
+                    <h3><?= htmlspecialchars($calendarMonthLabel, ENT_QUOTES, 'UTF-8'); ?></h3>
+                    <a class="calendar-nav-button" href="?month=<?= htmlspecialchars($nextMonth, ENT_QUOTES, 'UTF-8'); ?>#personnelCalendar" aria-label="Next month"><i class="bi bi-chevron-right"></i></a>
                 </div>
-            </div>
 
-
-            <!-- =================================================
-                 TABLE
-            ================================================== -->
-
-            <div class="table-container">
-
-
-                <table
-                    id="personnelTable"
-                    class="table personnel-table"
-                >
-
-
-                    <thead>
-
-                        <tr>
-
-                            <th>ID</th>
-
-                            <th>Rank</th>
-
-                            <th>Name</th>
-
-                            <th>Serial Number</th>
-
-                            <th>Branch of Service</th>
-
-                            <th>Courses</th>
-
-                            <th>Year Graduated</th>
-
-                            <th>Standing</th>
-
-                            <th>Created At</th>
-
-                            <th>Updated At</th>
-
-                            <th class="actions-column">Actions</th>
-
-                        </tr>
-
-                    </thead>
-
-
-                    <tbody>
-
-
-                    <?php foreach ($personnel as $row): ?>
-
-
-                        <tr>
-
-
-                            <!-- ID -->
-
-                            <td>
-
-                                <span class="id-badge">
-
-                                    <?= htmlspecialchars(
-                                        (string) $row['id'],
-                                        ENT_QUOTES,
-                                        'UTF-8'
-                                    ); ?>
-
-                                </span>
-
-                            </td>
-
-
-                            <!-- RANK -->
-
-                            <td>
-
-                                <span class="rank-text">
-
-                                    <?= htmlspecialchars(
-                                        $row['rank'] ?? '',
-                                        ENT_QUOTES,
-                                        'UTF-8'
-                                    ); ?>
-
-                                </span>
-
-                            </td>
-
-
-                            <!-- NAME -->
-
-                            <td class="person-name">
-
-                                <?= htmlspecialchars(
-                                    $row['name'] ?? '',
-                                    ENT_QUOTES,
-                                    'UTF-8'
-                                ); ?>
-
-                            </td>
-
-
-                            <!-- SERIAL NUMBER -->
-
-                            <td>
-
-                                <?= htmlspecialchars(
-                                    $row['serial_number'] ?? '',
-                                    ENT_QUOTES,
-                                    'UTF-8'
-                                ); ?>
-
-                            </td>
-
-
-                            <!-- BRANCH -->
-
-                            <td>
-
-                                <?= htmlspecialchars(
-                                    $row['branch_of_service'] ?? '',
-                                    ENT_QUOTES,
-                                    'UTF-8'
-                                ); ?>
-
-                            </td>
-
-
-                            <!-- COURSES -->
-
-                            <td>
-
-                                <?= htmlspecialchars(
-                                    $row['courses'] ?? '',
-                                    ENT_QUOTES,
-                                    'UTF-8'
-                                ); ?>
-
-                            </td>
-
-
-                            <!-- YEAR GRADUATED -->
-
-                            <td>
-
-                                <?= htmlspecialchars(
-                                    $row['year_graduated'] ?? '',
-                                    ENT_QUOTES,
-                                    'UTF-8'
-                                ); ?>
-
-                            </td>
-
-
-                            <!-- STANDING -->
-
-                            <td>
-
-                                <?php
-
-                                $standing =
-                                    trim(
-                                        $row['standing'] ?? ''
-                                    );
-
-                                $standingClass =
-                                    strtolower(
-                                        preg_replace(
-                                            '/[^a-zA-Z0-9]+/',
-                                            '-',
-                                            $standing
-                                        )
-                                    );
-
-                                ?>
-
-
-                                <span
-                                    class="standing-badge <?= htmlspecialchars(
-                                        $standingClass,
-                                        ENT_QUOTES,
-                                        'UTF-8'
-                                    ); ?>"
-                                >
-
-                                    <?= htmlspecialchars(
-                                        $standing,
-                                        ENT_QUOTES,
-                                        'UTF-8'
-                                    ); ?>
-
-                                </span>
-
-                            </td>
-
-
-                            <!-- CREATED -->
-
-                            <td class="date-cell">
-
-                                <?php
-
-                                if (
-                                    !empty(
-                                        $row['created_at']
-                                    )
-                                ) {
-
-                                    $createdTimestamp =
-                                        strtotime(
-                                            $row['created_at']
-                                        );
-
-                                    if (
-                                        $createdTimestamp !== false
-                                    ) {
-
-                                        echo htmlspecialchars(
-                                            date(
-                                                'M d, Y',
-                                                $createdTimestamp
-                                            ),
-                                            ENT_QUOTES,
-                                            'UTF-8'
-                                        );
-
-                                    }
-
-                                }
-
-                                ?>
-
-                            </td>
-
-
-                            <!-- UPDATED -->
-
-                            <td class="date-cell">
-
-                                <?php
-
-                                if (
-                                    !empty(
-                                        $row['updated_at']
-                                    )
-                                ) {
-
-                                    $updatedTimestamp =
-                                        strtotime(
-                                            $row['updated_at']
-                                        );
-
-                                    if (
-                                        $updatedTimestamp !== false
-                                    ) {
-
-                                        echo htmlspecialchars(
-                                            date(
-                                                'M d, Y',
-                                                $updatedTimestamp
-                                            ),
-                                            ENT_QUOTES,
-                                            'UTF-8'
-                                        );
-
-                                    }
-
-                                }
-
-                                ?>
-
-                            </td>
-
-
-                            <!-- ACTION -->
-
-                            <td class="actions-column">
-
-                                <div class="action-buttons">
-
-
-                                    <!-- EDIT -->
-
-                                    <a
-                                        href="edit.php?id=<?= urlencode(
-                                            $row['id']
-                                        ); ?>"
-                                        class="action-btn edit"
-                                        title="Edit"
-                                        aria-label="Edit <?= htmlspecialchars($row['name'] ?? 'personnel record', ENT_QUOTES, 'UTF-8'); ?>"
-                                    >
-
-                                        <i class="bi bi-pencil" aria-hidden="true"></i>
-                                        <span>Edit</span>
-
-                                    </a>
-
-
-                                    <!-- DELETE -->
-
-                                    <button
-                                        type="button"
-                                        class="action-btn delete btn-delete"
-                                        data-id="<?= htmlspecialchars(
-                                            (string) $row['id'],
-                                            ENT_QUOTES,
-                                            'UTF-8'
-                                        ); ?>"
-                                        data-name="<?= htmlspecialchars(
-                                            $row['name'] ?? '',
-                                            ENT_QUOTES,
-                                            'UTF-8'
-                                        ); ?>"
-                                        title="Delete"
-                                        aria-label="Delete <?= htmlspecialchars($row['name'] ?? 'personnel record', ENT_QUOTES, 'UTF-8'); ?>"
-                                    >
-
-                                        <i class="bi bi-trash" aria-hidden="true"></i>
-                                        <span>Delete</span>
-
-                                    </button>
-
-                                </div>
-
-                            </td>
-
-                        </tr>
-
-
+                <div class="calendar-grid" role="grid" aria-label="Personnel additions for <?= htmlspecialchars($calendarMonthLabel, ENT_QUOTES, 'UTF-8'); ?>">
+                    <?php foreach (['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as $weekday): ?>
+                        <div class="calendar-weekday" role="columnheader"><?= $weekday ?></div>
                     <?php endforeach; ?>
-
-
-                    <?php if (empty($personnel) && !$databaseError): ?>
-
-                        <tr>
-
-                            <td
-                                colspan="11"
-                                class="text-center py-4"
+                    <?php foreach ($calendarCells as $calendarCell): ?>
+                        <?php if ($calendarCell === null): ?>
+                            <div class="calendar-day calendar-day-empty" role="gridcell" aria-hidden="true"></div>
+                        <?php else: ?>
+                            <?php
+                            $calendarDate = $calendarMonth->format('Y-m') . '-' . str_pad((string) $calendarCell, 2, '0', STR_PAD_LEFT);
+                            $dayPersonnelCount = count($calendarPersonnelByDate[$calendarDate] ?? []);
+                            $isSelectedDate = $calendarDate === $selectedDate;
+                            ?>
+                            <a
+                                class="calendar-day<?= $dayPersonnelCount > 0 ? ' has-personnel' : ''; ?><?= $isSelectedDate ? ' is-selected' : ''; ?>"
+                                role="gridcell"
+                                aria-current="<?= $isSelectedDate ? 'date' : 'false'; ?>"
+                                href="?month=<?= htmlspecialchars($calendarMonth->format('Y-m'), ENT_QUOTES, 'UTF-8'); ?>&amp;day=<?= htmlspecialchars($calendarDate, ENT_QUOTES, 'UTF-8'); ?>#personnelCalendar"
                             >
+                                <span class="calendar-day-number"><?= (int) $calendarCell; ?></span>
+                                <?php if ($dayPersonnelCount > 0): ?>
+                                    <span class="calendar-day-count"><?= $dayPersonnelCount; ?> added</span>
+                                <?php endif; ?>
+                            </a>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                </div>
 
-                                No personnel records found.
-
-                            </td>
-
-                        </tr>
-
+                <div class="calendar-day-details">
+                    <h3><?= htmlspecialchars(date('F j, Y', strtotime($selectedDate)), ENT_QUOTES, 'UTF-8'); ?></h3>
+                    <?php if ($selectedDayPersonnel): ?>
+                        <p><?= count($selectedDayPersonnel); ?> personnel record<?= count($selectedDayPersonnel) === 1 ? '' : 's'; ?> added on this day.</p>
+                        <ul>
+                            <?php foreach ($selectedDayPersonnel as $addedPerson): ?>
+                                <li>
+                                    <span><?= htmlspecialchars((string) ($addedPerson['name'] ?? 'Unnamed personnel'), ENT_QUOTES, 'UTF-8'); ?></span>
+                                    <a href="personnel.php?search=<?= urlencode((string) ($addedPerson['name'] ?? '')); ?>" aria-label="Find this personnel record"><i class="bi bi-arrow-up-right"></i></a>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                    <?php else: ?>
+                        <p>No personnel were added on this date.</p>
                     <?php endif; ?>
+                </div>
+            </article>
 
+            <div class="dashboard-side-panels">
+                <article class="guide-panel">
+                    <span class="section-label">QUICK GUIDE</span>
+                    <h2>Add personnel in 3 steps</h2>
+                    <ol class="add-personnel-steps">
+                        <li><span>1</span><div><strong>Open the form</strong><small>Start a new personnel record.</small></div></li>
+                        <li><span>2</span><div><strong>Enter the details</strong><small>Complete rank, name, serial number, branch, course, year, and standing.</small></div></li>
+                        <li><span>3</span><div><strong>Save and review</strong><small>The record appears in the personnel list and its added date appears on the calendar.</small></div></li>
+                    </ol>
+                    <a class="add-button guide-action" href="create.php"><i class="bi bi-person-plus-fill"></i> Add Personnel</a>
+                    <a class="secondary-add-button guide-secondary-action" href="personnel.php"><i class="bi bi-list-ul"></i> Open Personnel Records</a>
+                </article>
 
-                    </tbody>
-
-                </table>
-
+                <article class="monthly-chart-panel">
+                    <div class="dashboard-panel-heading compact">
+                        <div>
+                            <span class="section-label">THIS MONTH</span>
+                            <h2>Daily additions</h2>
+                        </div>
+                        <strong><?= count($calendarEvents); ?></strong>
+                    </div>
+                    <div class="dashboard-chart-wrap"><canvas id="personnelAdditionsChart" aria-label="Personnel added each day this month"></canvas></div>
+                </article>
             </div>
-
         </section>
 
+
     </main>
-
-</div>
-
-
-<!-- =========================================================
-     DELETE MODAL
-========================================================= -->
-
-<div
-    class="modal fade"
-    id="deleteModal"
-    tabindex="-1"
-    aria-hidden="true"
->
-
-
-    <div class="modal-dialog modal-dialog-centered">
-
-
-        <div class="modal-content delete-modal">
-
-
-            <div class="modal-header">
-
-
-                <h5 class="modal-title">
-
-                    <i class="bi bi-exclamation-triangle-fill"></i>
-
-                    Confirm Deletion
-
-                </h5>
-
-
-                <button
-                    type="button"
-                    class="btn-close"
-                    data-bs-dismiss="modal"
-                    aria-label="Close"
-                ></button>
-
-            </div>
-
-
-            <div class="modal-body">
-
-                <p>
-                    Are you sure you want to delete this personnel record?
-                </p>
-
-
-                <strong id="deletePersonName"></strong>
-
-            </div>
-
-
-            <div class="modal-footer">
-
-
-                <button
-                    type="button"
-                    class="modal-cancel"
-                    data-bs-dismiss="modal"
-                >
-
-                    Cancel
-
-                </button>
-
-
-                <form id="deleteForm" action="delete.php" method="POST" class="m-0">
-                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
-                    <input type="hidden" name="id" id="deleteRecordId" value="">
-                    <button type="submit" id="confirmDeleteBtn" class="modal-delete">
-
-                    Delete Record
-
-                    </button>
-                </form>
-
-            </div>
-
-        </div>
-
-    </div>
 
 </div>
 
@@ -1404,86 +935,41 @@ try {
      JAVASCRIPT LIBRARIES
 ========================================================= -->
 
-<!-- jQuery -->
-
-<script
-    src="https://code.jquery.com/jquery-3.7.1.min.js"
-></script>
-
-
-<!-- Bootstrap -->
-
-<script
-    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
-></script>
-
-
-<!-- =========================================================
-     DATATABLES
-========================================================= -->
-
-<script
-    src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"
-></script>
-
-<script
-    src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"
-></script>
-
-
-<!-- =========================================================
-     DATATABLE BUTTONS
-========================================================= -->
-
-<script
-    src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"
-></script>
-
-<script
-    src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.bootstrap5.min.js"
-></script>
-
-<script
-    src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"
-></script>
-
-<script
-    src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"
-></script>
-
-<script
-    src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"
-></script>
-
-<script
-    src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"
-></script>
-
-<script
-    src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.print.min.js"
-></script>
-
-
-<!-- =========================================================
-     CUSTOM DASHBOARD JAVASCRIPT
-========================================================= -->
-
-<script
-    src="js/dashboard.js?v=2"
-></script>
-
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="js/dashboard.js?v=4"></script>
 <script>
-document.querySelectorAll('.btn-delete').forEach((button) => {
-    button.addEventListener('click', () => {
-        document.getElementById('deleteRecordId').value = button.dataset.id || '';
-        document.getElementById('deletePersonName').textContent = button.dataset.name || '';
-        bootstrap.Modal.getOrCreateInstance(
-            document.getElementById('deleteModal')
-        ).show();
+(() => {
+    const canvas = document.getElementById('personnelAdditionsChart');
+    if (!canvas || typeof Chart === 'undefined') return;
+    const values = <?= json_encode($calendarChartValues, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+    Chart.defaults.color = '#91a2b8';
+    Chart.defaults.font.family = 'Inter, Arial, sans-serif';
+    new Chart(canvas, {
+        type: 'bar',
+        data: {
+            labels: values.map((_, index) => String(index + 1)),
+            datasets: [{
+                label: 'Personnel added',
+                data: values,
+                backgroundColor: 'rgba(69, 157, 255, 0.72)',
+                borderColor: '#459dff',
+                borderWidth: 1,
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: 'rgba(145, 162, 184, 0.14)' } },
+                x: { title: { display: true, text: 'Day of month' }, grid: { display: false } }
+            }
+        }
     });
-});
+})();
 </script>
-
 
 </body>
 

@@ -153,7 +153,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
              * ==================================================
              */
 
-            header("Location: index.php?created=1");
+            header("Location: personnel.php?created=1");
             exit;
 
         } catch (PDOException $e) {
@@ -324,7 +324,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <!-- MILITARY PERSONNEL -->
 
         <a
-            href="index.php#personnel"
+                href="personnel.php"
             class="nav-item"
         >
 
@@ -1149,7 +1149,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 
                     <a
-                        href="index.php"
+                        href="personnel.php"
                         class="form-cancel-button"
                     >
 

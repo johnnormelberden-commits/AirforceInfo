@@ -628,6 +628,10 @@
                         personnelSearchInput.addEventListener("input", function () {
                             personnelTable.search(this.value).draw();
                         });
+
+                        if (personnelSearchInput.value.trim() !== "") {
+                            personnelTable.search(personnelSearchInput.value).draw();
+                        }
                     }
 
                     if (clearPersonnelSearch && personnelSearchInput) {

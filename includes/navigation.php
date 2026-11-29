@@ -53,8 +53,8 @@ $currentPage = basename($_SERVER['PHP_SELF']);
 
 
         <a
-            href="index.php"
-            class="nav-link"
+            href="personnel.php"
+            class="nav-link <?= $currentPage === 'personnel.php' ? 'active' : ''; ?>"
         >
 
             <i class="bi bi-person-badge-fill"></i>

@@ -26,13 +26,13 @@ if (
     $submittedToken === '' ||
     !hash_equals((string) $_SESSION['csrf_token'], $submittedToken)
 ) {
-    header('Location: index.php?error=csrf');
+    header('Location: personnel.php?error=csrf');
     exit;
 }
 
 $idValue = (string) ($_POST['id'] ?? '');
 if (!ctype_digit($idValue) || (int) $idValue <= 0) {
-    header('Location: index.php?error=invalid_id');
+    header('Location: personnel.php?error=invalid_id');
     exit;
 }
 
@@ -45,14 +45,14 @@ try {
     $stmt->execute([':id' => (int) $idValue]);
 
     if ($stmt->rowCount() !== 1) {
-        header('Location: index.php?error=record_not_found');
+        header('Location: personnel.php?error=record_not_found');
         exit;
     }
 
-    header('Location: index.php?deleted=1');
+    header('Location: personnel.php?deleted=1');
     exit;
 } catch (PDOException $e) {
     error_log('Personnel deletion failed: ' . $e->getMessage());
-    header('Location: index.php?error=delete_failed');
+    header('Location: personnel.php?error=delete_failed');
     exit;
 }
