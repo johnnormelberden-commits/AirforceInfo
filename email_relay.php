@@ -78,7 +78,7 @@ function sendEmailThroughGoogleRelay(
         $reason = is_array($result) && is_string($result['error'] ?? null)
             ? $result['error']
             : 'invalid_response';
-        $safeReasons = ['unauthorized', 'invalid_request', 'daily_quota_exceeded', 'send_failed', 'invalid_response'];
+        $safeReasons = ['key_not_configured', 'unauthorized', 'invalid_request', 'daily_quota_exceeded', 'send_failed', 'invalid_response'];
         if (!in_array($reason, $safeReasons, true)) {
             $reason = 'unknown';
         }

@@ -1,11 +1,15 @@
 function doPost(event) {
   try {
-    const expectedKey = PropertiesService
+    const expectedKey = String(PropertiesService
       .getScriptProperties()
-      .getProperty('GMAIL_RELAY_KEY');
+      .getProperty('GMAIL_RELAY_KEY') || '').trim();
 
     const request = JSON.parse(event.postData.contents || '{}');
-    if (!expectedKey || !request.key || request.key !== expectedKey) {
+    const providedKey = String(request.key || '').trim();
+    if (!expectedKey) {
+      return jsonResponse({ ok: false, error: 'key_not_configured' });
+    }
+    if (!providedKey || providedKey !== expectedKey) {
       return jsonResponse({ ok: false, error: 'unauthorized' });
     }
 
