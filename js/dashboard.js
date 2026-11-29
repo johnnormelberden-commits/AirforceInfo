@@ -342,7 +342,7 @@
                              */
 
                             dom:
-                                '<"datatable-top"lf>' +
+                                '<"datatable-top"l>' +
                                 'rt' +
                                 '<"datatable-bottom"ip>',
 
@@ -372,6 +372,14 @@
                             searching: true,
 
                             stateSave: false,
+
+                            columnDefs: [
+                                {
+                                    targets: -1,
+                                    searchable: false,
+                                    orderable: false
+                                }
+                            ],
 
 
                             responsive: false,
@@ -609,6 +617,26 @@
                             ]
 
                         });
+
+
+                    const personnelSearchInput =
+                        document.getElementById("personnelSearch");
+                    const clearPersonnelSearch =
+                        document.getElementById("clearPersonnelSearch");
+
+                    if (personnelSearchInput) {
+                        personnelSearchInput.addEventListener("input", function () {
+                            personnelTable.search(this.value).draw();
+                        });
+                    }
+
+                    if (clearPersonnelSearch && personnelSearchInput) {
+                        clearPersonnelSearch.addEventListener("click", function () {
+                            personnelSearchInput.value = "";
+                            personnelTable.search("").draw();
+                            personnelSearchInput.focus();
+                        });
+                    }
 
 
                     /* =====================================

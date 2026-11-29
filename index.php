@@ -255,7 +255,7 @@ try {
 
     <link
         rel="stylesheet"
-        href="css/dashboard.css?v=3"
+        href="css/dashboard.css?v=4"
     >
 
 </head>
@@ -931,6 +931,30 @@ try {
 
 
             <!-- =================================================
+                 PERSONNEL SEARCH
+            ================================================== -->
+
+            <div class="personnel-search-toolbar" role="search">
+                <div class="personnel-search-field">
+                    <label for="personnelSearch">Find personnel</label>
+                    <div class="personnel-search-input-wrap">
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                        <input
+                            type="search"
+                            id="personnelSearch"
+                            class="personnel-search-input"
+                            placeholder="Search rank, name, serial number, branch, course..."
+                            autocomplete="off"
+                            aria-describedby="personnelSearchHelp"
+                        >
+                        <button type="button" id="clearPersonnelSearch" class="personnel-search-clear">Clear</button>
+                    </div>
+                    <small id="personnelSearchHelp">Search across rank, name, serial number, branch, course, year, and standing.</small>
+                </div>
+            </div>
+
+
+            <!-- =================================================
                  TABLE
             ================================================== -->
 
@@ -1445,7 +1469,7 @@ try {
 ========================================================= -->
 
 <script
-    src="js/dashboard.js"
+    src="js/dashboard.js?v=2"
 ></script>
 
 <script>

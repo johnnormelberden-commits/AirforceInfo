@@ -1619,6 +1619,104 @@ a {
 }
 
 
+/* Personnel table search */
+.personnel-search-toolbar {
+
+    padding: 22px 29px 0;
+
+}
+
+.personnel-search-field {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 7px;
+
+    max-width: 620px;
+
+}
+
+.personnel-search-field label {
+
+    color: #dce6f1;
+
+    font-size: 13px;
+
+    font-weight: 700;
+
+}
+
+.personnel-search-input-wrap {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    min-height: 44px;
+
+    padding: 0 12px;
+
+    border: 1px solid var(--border);
+
+    border-radius: 9px;
+
+    background: #0b1422;
+
+    color: #8fa3bd;
+
+}
+
+.personnel-search-input {
+
+    flex: 1;
+
+    min-width: 0;
+
+    border: 0;
+
+    outline: 0;
+
+    background: transparent;
+
+    color: #fff;
+
+    font: inherit;
+
+}
+
+.personnel-search-input::placeholder {
+
+    color: #8292a8;
+
+}
+
+.personnel-search-clear {
+
+    border: 0;
+
+    background: transparent;
+
+    color: #65afff;
+
+    font-weight: 700;
+
+    cursor: pointer;
+
+}
+
+.personnel-search-field small {
+
+    color: #8fa3bd;
+
+    font-size: 12px;
+
+}
+
+
 /* =========================================================
    DATATABLE CONTROLS
    ========================================================= */
@@ -2706,6 +2804,12 @@ a {
 
         padding:
             20px 18px;
+
+    }
+
+    .personnel-search-toolbar {
+
+        padding: 18px 18px 0;
 
     }
 
