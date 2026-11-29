@@ -346,6 +346,8 @@ try {
      * Do not expose database error details.
      */
 
+    error_log('PERSONNEL STATISTICS DATABASE ERROR: ' . $e->getMessage());
+
     $databaseError = true;
 
 }
