@@ -55,8 +55,11 @@ unset(
 );
 $_SESSION['reset_last_sent'] = time();
 
+$failureType = 'database';
+
 try {
     require_once __DIR__ . '/db.php';
+    $failureType = 'setup';
     require_once __DIR__ . '/mail_config.php';
 
     $autoload = __DIR__ . '/vendor/autoload.php';
@@ -103,6 +106,7 @@ try {
         $safeCode = htmlspecialchars($code, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $mail->Body = '<p>Your password reset verification code is:</p><p style="font-size:28px;font-weight:bold;letter-spacing:6px">' . $safeCode . '</p><p>This code expires in 10 minutes. If you did not request a password reset, ignore this email.</p>';
         $mail->AltBody = "Your password reset verification code is: {$code}\nIt expires in 10 minutes. If you did not request a reset, ignore this email.";
+        $failureType = 'smtp';
         $mail->send();
     }
 
@@ -111,8 +115,10 @@ try {
     exit;
 } catch (PDOException $e) {
     error_log('PASSWORD RESET DATABASE ERROR: ' . $e->getMessage());
+    $failureType = 'database';
 } catch (PHPMailerException $e) {
     error_log('PASSWORD RESET SMTP ERROR: ' . $e->getMessage());
+    $failureType = 'smtp';
 } catch (Throwable $e) {
     error_log('PASSWORD RESET ERROR: ' . $e->getMessage());
 }
@@ -123,5 +129,5 @@ unset(
     $_SESSION['reset_attempts'],
     $_SESSION['reset_user_id']
 );
-header('Location: forgot-password.php?error=send');
+header('Location: forgot-password.php?error=' . rawurlencode($failureType));
 exit;

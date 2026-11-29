@@ -42,7 +42,24 @@ if (empty($_SESSION['csrf_token']) || !is_string($_SESSION['csrf_token'])) {
     <h1>Forgot your password?</h1>
     <p>Enter the email address for your account. If it matches an account, we’ll send a verification code to reset your password.</p>
     <?php if (isset($_GET['error'])): ?>
-        <div class="alert alert-danger" role="alert">We couldn’t process the request. Please try again.</div>
+        <div class="alert alert-danger" role="alert">
+            <?php
+            switch ((string) $_GET['error']) {
+                case 'database':
+                    echo 'The reset service could not access its database. Check the deployed DB_HOST, DB_PORT, DB_NAME, DB_USER, and DB_PASSWORD settings.';
+                    break;
+                case 'smtp':
+                    echo 'The email provider could not send the code. Check the SMTP account settings and the server error log.';
+                    break;
+                case 'setup':
+                    echo 'The reset email service is not configured. Check that Composer dependencies and mail settings are installed.';
+                    break;
+                default:
+                    echo 'We could not process the request. Please refresh the page and try again.';
+                    break;
+            }
+            ?>
+        </div>
     <?php endif; ?>
     <form action="send-reset-code.php" method="post">
         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
