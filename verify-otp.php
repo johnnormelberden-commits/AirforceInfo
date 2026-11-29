@@ -157,7 +157,7 @@ if (!preg_match('/^\d{6}$/', $otp)) {
         clearOtpSession();
 
         header(
-            'Location: login.php?otp_error=attempts'
+            'Location: login.php?error=otp_attempts'
         );
 
         exit;
@@ -190,7 +190,7 @@ if (
         clearOtpSession();
 
         header(
-            'Location: login.php?otp_error=attempts'
+            'Location: login.php?error=otp_attempts'
         );
 
         exit;

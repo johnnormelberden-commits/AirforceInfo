@@ -9,7 +9,18 @@ declare(strict_types=1);
 |--------------------------------------------------------------------------
 */
 
+$isHttps = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+
 if (session_status() === PHP_SESSION_NONE) {
+    ini_set('session.use_strict_mode', '1');
+    ini_set('session.use_only_cookies', '1');
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path' => '/',
+        'secure' => $isHttps,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
     session_start();
 }
 
@@ -1549,6 +1560,13 @@ switch ($error) {
         break;
 
 
+    case 'otp_attempts':
+
+        echo 'Too many incorrect verification codes. Please sign in again.';
+
+        break;
+
+
     default:
 
         echo 'Unable to process the login request. Please try again.';
@@ -1686,6 +1704,10 @@ Cancel and return to login
 
 </button>
 
+<form id="cancelOtpForm" action="cancel-otp.php" method="POST" hidden>
+    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+</form>
+
 
 <div class="otp-message">
 
@@ -1745,6 +1767,9 @@ const otpForm =
 
 const otpCancel =
     document.getElementById("otpCancel");
+
+const cancelOtpForm =
+    document.getElementById("cancelOtpForm");
 
 
 /*
@@ -2045,148 +2070,6 @@ setTimeout(
 );
 
 
-            /*
-            |--------------------------------------------------------------------------
-            | EMPTY RESPONSE
-            |--------------------------------------------------------------------------
-            */
-
-            if (!responseText.trim()) {
-
-                throw new Error(
-                    "auth.php returned an empty response."
-                );
-            }
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | PARSE JSON
-            |--------------------------------------------------------------------------
-            */
-
-            let result;
-
-            try {
-
-                result =
-                    JSON.parse(responseText);
-
-            } catch (jsonError) {
-
-                console.error(
-                    "INVALID JSON FROM AUTH.PHP:",
-                    responseText
-                );
-
-                throw new Error(
-                    "The login server returned an invalid response. Check auth.php for a PHP error."
-                );
-            }
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | SUCCESS
-            |--------------------------------------------------------------------------
-            */
-
-            if (
-                result.success === true
-            ) {
-
-                otpStatus.className =
-                    "otp-status success";
-
-
-                otpStatus.innerHTML =
-                    '<i class="bi bi-check-circle-fill"></i> ' +
-                    'Verification code sent successfully.';
-
-
-                if (result.email) {
-
-                    otpDescription.innerHTML =
-                        'A 6-digit verification code was sent to<br>' +
-                        '<strong>' +
-                        escapeHtml(result.email) +
-                        '</strong>.<br>' +
-                        'Please enter the code below.';
-
-                } else {
-
-                    otpDescription.innerHTML =
-                        'A 6-digit verification code was sent to ' +
-                        'your registered email address.<br>' +
-                        'Please enter the code below.';
-                }
-
-
-                otpInput.disabled = false;
-
-                otpSubmit.disabled = true;
-
-
-                setTimeout(
-                    function () {
-
-                        otpInput.focus();
-
-                    },
-                    150
-                );
-
-
-                /*
-                |--------------------------------------------------------------------------
-                | IMPORTANT
-                |--------------------------------------------------------------------------
-                |
-                | Keep login button disabled while OTP is being verified.
-                |
-                |--------------------------------------------------------------------------
-                */
-
-                return;
-            }
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | AUTHENTICATION FAILURE
-            |--------------------------------------------------------------------------
-            */
-
-            otpStatus.className =
-                "otp-status error";
-
-
-            otpStatus.innerHTML =
-                '<i class="bi bi-exclamation-circle-fill"></i> ' +
-                escapeHtml(
-                    result.message ||
-                    "Unable to process the login request."
-                );
-
-
-            resetLoginButton();
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | CLOSE MODAL ONLY AFTER USER SEES ERROR
-            |--------------------------------------------------------------------------
-            */
-
-            setTimeout(
-                function () {
-
-                    otpModal.classList.remove("show");
-
-                },
-                3000
-            );
-
         } catch (error) {
 
             console.error(
@@ -2289,8 +2172,7 @@ otpCancel.addEventListener(
     "click",
     function () {
 
-        window.location.href =
-            "login.php";
+        cancelOtpForm.submit();
 
     }
 );

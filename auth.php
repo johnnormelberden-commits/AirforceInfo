@@ -8,7 +8,18 @@ declare(strict_types=1);
 |--------------------------------------------------------------------------
 */
 
+$isHttps = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+
 if (session_status() === PHP_SESSION_NONE) {
+    ini_set('session.use_strict_mode', '1');
+    ini_set('session.use_only_cookies', '1');
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path' => '/',
+        'secure' => $isHttps,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
     session_start();
 }
 
@@ -357,6 +368,10 @@ try {
         ]);
     }
 
+    if (!session_regenerate_id(true)) {
+        throw new RuntimeException('Unable to regenerate the login session.');
+    }
+
 
     /*
     |--------------------------------------------------------------------------
@@ -401,11 +416,12 @@ try {
     |--------------------------------------------------------------------------
     */
 
-    $_SESSION['otp_hash'] =
-        password_hash(
-            $otp,
-            PASSWORD_DEFAULT
-        );
+    $otpHash = password_hash($otp, PASSWORD_DEFAULT);
+    if ($otpHash === false) {
+        throw new RuntimeException('Unable to create the verification code hash.');
+    }
+
+    $_SESSION['otp_hash'] = $otpHash;
 
     $_SESSION['otp_expires'] =
         $otpExpires;
