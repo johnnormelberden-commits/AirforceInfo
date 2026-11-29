@@ -748,17 +748,6 @@ try {
                 </div>
 
 
-                <a
-                    href="create.php"
-                    class="secondary-add-button"
-                >
-
-                    <i class="bi bi-person-plus-fill"></i>
-
-                    Add New Military Personnel Information
-
-                </a>
-
             </div>
 
 
