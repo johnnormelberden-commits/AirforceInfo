@@ -347,12 +347,13 @@
                                 '<"datatable-bottom"ip>',
 
 
-                            pageLength: 10,
+                            pageLength: 5,
 
 
                             lengthMenu: [
-                                [10, 25, 50, 100, -1],
+                                [5, 10, 25, 50, 100, -1],
                                 [
+                                    5,
                                     10,
                                     25,
                                     50,
@@ -369,6 +370,8 @@
 
 
                             searching: true,
+
+                            stateSave: false,
 
 
                             responsive: false,
