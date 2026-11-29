@@ -274,7 +274,7 @@ foreach (range(1, $daysInMonth) as $chartDay) {
 
     <link
         rel="stylesheet"
-        href="css/dashboard.css?v=5"
+        href="css/dashboard.css?v=7"
     >
 
 </head>
@@ -842,15 +842,18 @@ foreach (range(1, $daysInMonth) as $chartDay) {
                     <div>
                         <span class="section-label">PERSONNEL ACTIVITY</span>
                         <h2>Added personnel calendar</h2>
-                        <p>Select a date to see who was added.</p>
+                        <p>Click any date to see who was added. Use the arrows to move between months.</p>
                     </div>
                     <a class="text-link" href="statistics.php">View full analytics <i class="bi bi-arrow-right"></i></a>
                 </div>
 
                 <div class="calendar-toolbar">
-                    <a class="calendar-nav-button" href="?month=<?= htmlspecialchars($previousMonth, ENT_QUOTES, 'UTF-8'); ?>#personnelCalendar" aria-label="Previous month"><i class="bi bi-chevron-left"></i></a>
+                    <a class="calendar-nav-button" href="?month=<?= htmlspecialchars($previousMonth, ENT_QUOTES, 'UTF-8'); ?>#personnelCalendar" aria-label="Previous month" title="Previous month"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
                     <h3><?= htmlspecialchars($calendarMonthLabel, ENT_QUOTES, 'UTF-8'); ?></h3>
-                    <a class="calendar-nav-button" href="?month=<?= htmlspecialchars($nextMonth, ENT_QUOTES, 'UTF-8'); ?>#personnelCalendar" aria-label="Next month"><i class="bi bi-chevron-right"></i></a>
+                    <div class="calendar-toolbar-actions">
+                        <a class="calendar-nav-button" href="?month=<?= htmlspecialchars($nextMonth, ENT_QUOTES, 'UTF-8'); ?>#personnelCalendar" aria-label="Next month" title="Next month"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+                        <a class="calendar-today-button" href="?month=<?= htmlspecialchars(date('Y-m'), ENT_QUOTES, 'UTF-8'); ?>&amp;day=<?= htmlspecialchars(date('Y-m-d'), ENT_QUOTES, 'UTF-8'); ?>#personnelCalendar">Today</a>
+                    </div>
                 </div>
 
                 <div class="calendar-grid" role="grid" aria-label="Personnel additions for <?= htmlspecialchars($calendarMonthLabel, ENT_QUOTES, 'UTF-8'); ?>">
@@ -868,8 +871,9 @@ foreach (range(1, $daysInMonth) as $chartDay) {
                             ?>
                             <a
                                 class="calendar-day<?= $dayPersonnelCount > 0 ? ' has-personnel' : ''; ?><?= $isSelectedDate ? ' is-selected' : ''; ?>"
-                                role="gridcell"
-                                aria-current="<?= $isSelectedDate ? 'date' : 'false'; ?>"
+                                <?= $isSelectedDate ? 'aria-current="date"' : ''; ?>
+                                aria-label="<?= htmlspecialchars(date('l, F j, Y', strtotime($calendarDate)) . ($dayPersonnelCount > 0 ? ', ' . $dayPersonnelCount . ' personnel added' : ''), ENT_QUOTES, 'UTF-8'); ?>"
+                                title="<?= htmlspecialchars(date('F j, Y', strtotime($calendarDate)) . ($dayPersonnelCount > 0 ? ' — ' . $dayPersonnelCount . ' personnel added' : ''), ENT_QUOTES, 'UTF-8'); ?>"
                                 href="?month=<?= htmlspecialchars($calendarMonth->format('Y-m'), ENT_QUOTES, 'UTF-8'); ?>&amp;day=<?= htmlspecialchars($calendarDate, ENT_QUOTES, 'UTF-8'); ?>#personnelCalendar"
                             >
                                 <span class="calendar-day-number"><?= (int) $calendarCell; ?></span>

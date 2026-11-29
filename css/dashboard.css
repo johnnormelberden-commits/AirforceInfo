@@ -1480,6 +1480,16 @@ a {
 
 }
 
+.calendar-toolbar-actions {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+}
+
 .calendar-nav-button {
 
     display: grid;
@@ -1498,6 +1508,8 @@ a {
 
     text-decoration: none;
 
+    cursor: pointer;
+
 }
 
 .calendar-nav-button:hover {
@@ -1505,6 +1517,48 @@ a {
     border-color: #459dff;
 
     color: #fff;
+
+}
+
+.calendar-today-button {
+
+    display: inline-flex;
+
+    min-height: 34px;
+
+    align-items: center;
+
+    padding: 0 10px;
+
+    border: 1px solid var(--border);
+
+    border-radius: 8px;
+
+    color: #b9c6d5;
+
+    font-size: 12px;
+
+    text-decoration: none;
+
+}
+
+.calendar-today-button:hover,
+.calendar-nav-button:focus-visible,
+.calendar-day:focus-visible {
+
+    border-color: #459dff;
+
+    color: #fff;
+
+    outline: 2px solid rgba(69, 157, 255, 0.45);
+
+    outline-offset: 2px;
+
+}
+
+.calendar-today-button:hover {
+
+    background: rgba(69, 157, 255, 0.12);
 
 }
 
@@ -1557,6 +1611,8 @@ a {
     color: #d8e5f5;
 
     text-decoration: none;
+
+    cursor: pointer;
 
 }
 
@@ -1817,6 +1873,18 @@ a {
 }
 
 @media (max-width: 650px) {
+
+    .calendar-toolbar {
+
+        gap: 8px;
+
+    }
+
+    .calendar-toolbar h3 {
+
+        font-size: 14px;
+
+    }
 
     .dashboard-side-panels {
 
