@@ -63,6 +63,7 @@ require_once 'db.php';
 */
 
 $personnel = [];
+$personnelRecordCount = 0;
 $searchTerm = isset($_GET['search']) && is_string($_GET['search'])
     ? trim($_GET['search'])
     : '';
@@ -78,6 +79,10 @@ $databaseErrorMessage = "";
 */
 
 try {
+
+    $personnelRecordCount = (int) $connection
+        ->query('SELECT COUNT(*) FROM military_personnel')
+        ->fetchColumn();
 
     /*
     |--------------------------------------------------------------------------
@@ -115,9 +120,6 @@ try {
     $stmt = $connection->prepare($sql);
     $stmt->execute($searchTerm === '' ? [] : [':search' => '%' . $searchTerm . '%']);
     $personnel = $stmt->fetchAll(PDO::FETCH_ASSOC);
-    $personnelRecordCount = count($personnel);
-
-
 } catch (PDOException $e) {
 
     /*
@@ -195,7 +197,7 @@ try {
 
     <link
         rel="stylesheet"
-        href="css/dashboard.css?v=11"
+        href="css/dashboard.css?v=12"
     >
 
 </head>
@@ -761,7 +763,7 @@ try {
                     </div>
                 </div>
                 <?php if ($searchTerm !== ''): ?>
-                    <a class="personnel-search-clear" href="personnel.php">Clear search</a>
+                    <a class="personnel-search-clear" href="personnel.php">Show all <?= $personnelRecordCount; ?> records</a>
                 <?php endif; ?>
             </form>
 
@@ -1140,7 +1142,13 @@ try {
 
             </div>
 
-            <p class="personnel-results-count"><i class="bi bi-list-check" aria-hidden="true"></i> Showing <strong><?= count($personnel); ?></strong> record<?= count($personnel) === 1 ? '' : 's'; ?><?= $searchTerm === '' ? ' from all personnel records.' : ' matching your search.'; ?></p>
+            <p class="personnel-results-count"><i class="bi bi-list-check" aria-hidden="true"></i>
+                <?php if ($searchTerm !== ''): ?>
+                    Showing <strong><?= count($personnel); ?></strong> matching record<?= count($personnel) === 1 ? '' : 's'; ?> of <strong><?= $personnelRecordCount; ?></strong> total personnel records.
+                <?php else: ?>
+                    Showing all <strong><?= count($personnel); ?></strong> of <strong><?= $personnelRecordCount; ?></strong> personnel records.
+                <?php endif; ?>
+            </p>
 
         </section>
 
