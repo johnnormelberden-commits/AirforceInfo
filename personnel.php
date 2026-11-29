@@ -197,7 +197,7 @@ try {
 
     <link
         rel="stylesheet"
-        href="css/dashboard.css?v=14"
+        href="css/dashboard.css?v=15"
     >
 
 </head>
@@ -1258,7 +1258,7 @@ try {
 ========================================================= -->
 
 <script
-    src="js/dashboard.js?v=9"
+    src="js/dashboard.js?v=10"
 ></script>
 
 <script>
@@ -1296,6 +1296,21 @@ document.querySelectorAll('.btn-delete').forEach((button) => {
         bootstrap.Modal.getOrCreateInstance(
             document.getElementById('deleteModal')
         ).show();
+    });
+});
+
+// The server-side query already returns every matching record. Normalize the
+// table after page scripts run so stale client-side table state cannot hide rows.
+document.addEventListener('DOMContentLoaded', () => {
+    const personnelTable = document.getElementById('personnelTable');
+    const personnelBody = personnelTable?.tBodies[0];
+    if (!personnelBody) return;
+
+    Array.from(personnelBody.rows).forEach((row) => {
+        row.removeAttribute('hidden');
+        row.style.removeProperty('display');
+        row.style.setProperty('display', 'table-row', 'important');
+        row.style.setProperty('visibility', 'visible', 'important');
     });
 });
 </script>

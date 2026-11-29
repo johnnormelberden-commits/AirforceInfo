@@ -2787,6 +2787,8 @@ a {
 .personnel-records-page .content-card {
 
     overflow: visible;
+    height: auto !important;
+    max-height: none !important;
 
     border: 0;
 
@@ -3321,7 +3323,7 @@ a {
     overflow-x: auto;
     height: auto !important;
     max-height: none !important;
-    overflow-y: visible;
+    overflow-y: visible !important;
     border: 1px solid #24364d;
     border-radius: 12px;
     scrollbar-color: #385575 #0d1725;
@@ -3330,8 +3332,17 @@ a {
 
 .personnel-records-page .personnel-table {
     min-width: 1323px !important;
+    display: table !important;
+    height: auto !important;
     table-layout: fixed;
     border-radius: 12px;
+}
+
+.personnel-records-page .personnel-table tbody {
+    display: table-row-group !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
 }
 
 .personnel-records-page .personnel-table thead th {
@@ -3350,6 +3361,8 @@ a {
 
 .personnel-records-page .personnel-table tbody > tr:not(.fallback-empty-row) {
     display: table-row !important;
+    visibility: visible !important;
+    opacity: 1 !important;
 }
 
 .personnel-records-page .personnel-table tbody td[colspan="11"] {
