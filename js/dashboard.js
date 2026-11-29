@@ -364,6 +364,9 @@
 
                             ordering: true,
 
+                            // Show recently added personnel first.
+                            order: [[0, "desc"]],
+
 
                             searching: true,
 

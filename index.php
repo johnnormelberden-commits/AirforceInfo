@@ -149,7 +149,7 @@ try {
             created_at,
             updated_at
         FROM military_personnel
-        ORDER BY id ASC
+        ORDER BY id DESC
     ");
 
     $personnel = $stmt->fetchAll(PDO::FETCH_ASSOC);
