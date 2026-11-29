@@ -30,10 +30,6 @@ if (session_status() === PHP_SESSION_NONE) {
 |--------------------------------------------------------------------------
 */
 
-use PHPMailer\PHPMailer\PHPMailer;
-use PHPMailer\PHPMailer\Exception as PHPMailerException;
-
-
 /*
 |--------------------------------------------------------------------------
 | AJAX REQUEST
@@ -201,13 +197,7 @@ if (!filter_var($username, FILTER_VALIDATE_EMAIL)) {
 try {
 
     require_once __DIR__ . '/db.php';
-    require_once __DIR__ . '/mail_config.php';
-
-    $autoload = __DIR__ . '/vendor/autoload.php';
-    if (!is_file($autoload)) {
-        throw new RuntimeException('Composer dependencies are missing. Run composer install in the project directory.');
-    }
-    require_once $autoload;
+    require_once __DIR__ . '/email_relay.php';
 
     $csrfToken = (string) ($_POST['csrf_token'] ?? '');
     if (
@@ -445,265 +435,23 @@ try {
     |--------------------------------------------------------------------------
     */
 
-    $mail = new PHPMailer(true);
+    $safeOtp = htmlspecialchars($otp, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $htmlBody = '<!doctype html><html><body style="font-family:Arial,sans-serif;color:#24364c">' .
+        '<h2>CMO Information System</h2>' .
+        '<p>Use this verification code to complete your login:</p>' .
+        '<p style="font-size:32px;font-weight:bold;letter-spacing:8px;color:#0b5796">' . $safeOtp . '</p>' .
+        '<p>This code expires in 10 minutes. If you did not try to sign in, ignore this email.</p>' .
+        '</body></html>';
+    $plainBody = "CMO Information System\n\n" .
+        "Your verification code is: {$otp}\n\n" .
+        "This code expires in 10 minutes. If you did not try to sign in, ignore this email.";
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | SMTP
-    |--------------------------------------------------------------------------
-    */
-
-    $mail->isSMTP();
-
-    $mail->Host = SMTP_HOST;
-
-    $mail->SMTPAuth = true;
-
-    $mail->Username = SMTP_USERNAME;
-
-    $mail->Password = SMTP_PASSWORD;
-
-    $mail->SMTPSecure = SMTP_ENCRYPTION === 'SMTPS'
-        ? PHPMailer::ENCRYPTION_SMTPS
-        : PHPMailer::ENCRYPTION_STARTTLS;
-
-    $mail->Port = SMTP_PORT;
-
-    $mail->CharSet = 'UTF-8';
-
-    $mail->Timeout = 20;
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | FROM ADDRESS
-    |--------------------------------------------------------------------------
-    */
-
-    $mail->setFrom(
-        MAIL_FROM_EMAIL,
-        MAIL_FROM_NAME
+    sendEmailThroughGoogleRelay(
+        (string) $user['username'],
+        'CMO Information System - Verification Code',
+        $htmlBody,
+        $plainBody
     );
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | RECIPIENT
-    |--------------------------------------------------------------------------
-    */
-
-    $mail->addAddress(
-        (string)$user['username']
-    );
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | SUBJECT
-    |--------------------------------------------------------------------------
-    */
-
-    $mail->Subject =
-        'CMO Information System - Verification Code';
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | HTML EMAIL
-    |--------------------------------------------------------------------------
-    */
-
-    $safeOtp = htmlspecialchars(
-        $otp,
-        ENT_QUOTES | ENT_SUBSTITUTE,
-        'UTF-8'
-    );
-
-
-    $mail->isHTML(true);
-
-
-    $mail->Body = '
-<!DOCTYPE html>
-
-<html>
-
-<head>
-
-<meta charset="UTF-8">
-
-<title>CMO Verification Code</title>
-
-</head>
-
-<body style="
-margin:0;
-padding:0;
-background:#f4f7fb;
-font-family:Arial,Helvetica,sans-serif;
-">
-
-<div style="
-max-width:600px;
-margin:40px auto;
-background:#ffffff;
-border:1px solid #e2e8f0;
-border-radius:12px;
-overflow:hidden;
-">
-
-<div style="
-background:#0b5796;
-color:#ffffff;
-padding:25px;
-text-align:center;
-">
-
-<h2 style="margin:0;">
-CMO Information System
-</h2>
-
-<p style="
-margin:8px 0 0;
-font-size:13px;
-">
-Philippine Air Force
-</p>
-
-</div>
-
-<div style="
-padding:35px;
-color:#24364c;
-">
-
-<h3>
-Verification Code
-</h3>
-
-<p style="
-font-size:14px;
-line-height:1.6;
-">
-
-A login attempt was made for your
-CMO Information System account.
-
-</p>
-
-<p style="
-font-size:14px;
-line-height:1.6;
-">
-
-Use the following verification code
-to complete your login:
-
-</p>
-
-<div style="
-margin:30px 0;
-padding:20px;
-background:#eef7ff;
-border:1px solid #cfe8ff;
-border-radius:10px;
-text-align:center;
-">
-
-<div style="
-color:#6b7c93;
-font-size:11px;
-margin-bottom:8px;
-text-transform:uppercase;
-letter-spacing:1px;
-">
-
-Verification Code
-
-</div>
-
-<div style="
-color:#0b5796;
-font-size:36px;
-font-weight:bold;
-letter-spacing:8px;
-">
-
-' . $safeOtp . '
-
-</div>
-
-</div>
-
-<p style="
-font-size:13px;
-color:#6b7c93;
-">
-
-This code expires in
-<strong>10 minutes</strong>.
-
-</p>
-
-<p style="
-font-size:13px;
-color:#6b7c93;
-">
-
-If you did not attempt to sign in,
-you can safely ignore this email.
-
-</p>
-
-</div>
-
-<div style="
-padding:18px;
-background:#f8fafc;
-border-top:1px solid #edf0f3;
-text-align:center;
-color:#8d99a6;
-font-size:11px;
-">
-
-CMO Information System
-<br>
-Philippine Air Force
-
-</div>
-
-</div>
-
-</body>
-
-</html>
-';
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | PLAIN TEXT EMAIL
-    |--------------------------------------------------------------------------
-    */
-
-    $mail->AltBody =
-        "CMO Information System\n\n" .
-        "Your verification code is: " .
-        $otp .
-        "\n\n" .
-        "This code expires in 10 minutes.\n\n" .
-        "If you did not attempt to sign in, " .
-        "you can safely ignore this email.";
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | SEND
-    |--------------------------------------------------------------------------
-    */
-
-    $mail->send();
 
 
     /*
@@ -770,14 +518,14 @@ Philippine Air Force
 
 /*
 |--------------------------------------------------------------------------
-| PHPMailer ERROR
+| EMAIL RELAY ERROR
 |--------------------------------------------------------------------------
 */
 
-} catch (PHPMailerException $e) {
+} catch (MailRelayException $e) {
 
     error_log(
-        'CMO AUTH SMTP ERROR: ' .
+        'CMO AUTH EMAIL RELAY ERROR: ' .
         $e->getMessage()
     );
 
@@ -796,7 +544,7 @@ Philippine Air Force
 
         jsonResponse(
             false,
-            'The verification email could not be sent. Please check your SMTP settings.'
+            'The verification email could not be sent. Check the Google mail relay settings.'
         );
     }
 
@@ -834,13 +582,9 @@ Philippine Air Force
 
     if ($isAjax) {
 
-        $message = is_file(__DIR__ . '/vendor/autoload.php')
-            ? 'Unable to process the login request. Please try again.'
-            : 'The login email service is not installed. Run composer install in the project directory.';
-
         jsonResponse(
             false,
-            $message
+            'Unable to process the login request. Please check the server log.'
         );
     }
 

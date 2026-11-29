@@ -48,11 +48,11 @@ if (empty($_SESSION['csrf_token']) || !is_string($_SESSION['csrf_token'])) {
                 case 'database':
                     echo 'The reset service could not access its database. Check the deployed DB_HOST, DB_PORT, DB_NAME, DB_USER, and DB_PASSWORD settings.';
                     break;
-                case 'smtp':
-                    echo 'The email provider could not send the code. Check SMTP_USERNAME and SMTP_PASSWORD, then review the server error log.';
+                case 'relay':
+                    echo 'Google could not send the code. Check the Gmail relay URL, shared key, and Apps Script execution log.';
                     break;
                 case 'setup':
-                    echo 'The reset email service is not configured. Check that Composer dependencies and mail settings are installed.';
+                    echo 'The Google mail relay is not configured. Set GMAIL_RELAY_URL and GMAIL_RELAY_KEY in Render.';
                     break;
                 default:
                     echo 'We could not process the request. Please refresh the page and try again.';
