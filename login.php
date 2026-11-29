@@ -2020,6 +2020,12 @@ if (result.success !== true) {
         );
 
     resetLoginButton();
+    otpInput.disabled = true;
+    otpSubmit.disabled = true;
+
+    setTimeout(function () {
+        otpModal.classList.remove("show");
+    }, 3000);
 
     return;
 }
