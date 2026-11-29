@@ -39,6 +39,10 @@ if (
     exit;
 }
 
+if (empty($_SESSION['csrf_token']) || !is_string($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
 
 /*
 |--------------------------------------------------------------------------
@@ -1321,14 +1325,15 @@ try {
                 </button>
 
 
-                <a
-                    id="confirmDeleteBtn"
-                    class="modal-delete"
-                >
+                <form id="deleteForm" action="delete.php" method="POST" class="m-0">
+                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
+                    <input type="hidden" name="id" id="deleteRecordId" value="">
+                    <button type="submit" id="confirmDeleteBtn" class="modal-delete">
 
                     Delete Record
 
-                </a>
+                    </button>
+                </form>
 
             </div>
 
@@ -1410,6 +1415,18 @@ try {
 <script
     src="js/dashboard.js"
 ></script>
+
+<script>
+document.querySelectorAll('.btn-delete').forEach((button) => {
+    button.addEventListener('click', () => {
+        document.getElementById('deleteRecordId').value = button.dataset.id || '';
+        document.getElementById('deletePersonName').textContent = button.dataset.name || '';
+        bootstrap.Modal.getOrCreateInstance(
+            document.getElementById('deleteModal')
+        ).show();
+    });
+});
+</script>
 
 
 </body>

@@ -8,7 +8,11 @@
 
 session_start();
 
-if (!isset($_SESSION['username'])) {
+if (
+    ($_SESSION['logged_in'] ?? false) !== true ||
+    empty($_SESSION['user_id']) ||
+    empty($_SESSION['username'])
+) {
 
     header("Location: login.php");
 
@@ -79,7 +83,7 @@ try {
     $stmt = $connection->query("
         SELECT COUNT(
             DISTINCT NULLIF(
-                TRIM(rank),
+                TRIM(`rank`),
                 ''
             )
         )
@@ -138,7 +142,7 @@ try {
 
             COALESCE(
                 NULLIF(
-                    TRIM(rank),
+                    TRIM(`rank`),
                     ''
                 ),
                 'Not Specified'
@@ -151,7 +155,7 @@ try {
         GROUP BY
             COALESCE(
                 NULLIF(
-                    TRIM(rank),
+                    TRIM(`rank`),
                     ''
                 ),
                 'Not Specified'

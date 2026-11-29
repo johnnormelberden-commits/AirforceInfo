@@ -1,21 +1,43 @@
+
 <?php
 
 declare(strict_types=1);
+
+/*
+|--------------------------------------------------------------------------
+| SESSION
+|--------------------------------------------------------------------------
+*/
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+/*
+|--------------------------------------------------------------------------
+| GET LOGIN PARAMETERS
+|--------------------------------------------------------------------------
+*/
+
+$error = $_GET['error'] ?? '';
+
+$otpMode = isset($_GET['otp']) &&
+           $_GET['otp'] === '1';
+
+/*
+|--------------------------------------------------------------------------
+| GENERATE CSRF TOKEN
+|--------------------------------------------------------------------------
+|
+| Generate the token when the login page is opened.
+|
+*/
+
 if (
-    !isset($_POST['csrf_token']) ||
-    !isset($_SESSION['csrf_token']) ||
-    !hash_equals(
-        $_SESSION['csrf_token'],
-        (string) $_POST['csrf_token']
-    )
+    empty($_SESSION['csrf_token']) ||
+    !is_string($_SESSION['csrf_token'])
 ) {
-    http_response_code(403);
-    exit('Invalid security token. Please refresh the page.');
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
 /*
@@ -32,6 +54,12 @@ if (
     header('Location: index.php');
     exit;
 }
+
+/*
+|--------------------------------------------------------------------------
+| REST OF YOUR LOGIN PAGE HTML
+|--------------------------------------------------------------------------
+*/
 
 
 /*
@@ -1339,6 +1367,8 @@ will be sent to your email.
     autocomplete="on"
 >
 
+<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+
 
 <!-- EMAIL -->
 
@@ -1612,6 +1642,8 @@ code to your registered email address.
     method="POST"
     id="otpForm"
 >
+
+<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
 
 
 <input

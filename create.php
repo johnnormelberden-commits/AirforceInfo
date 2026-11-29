@@ -8,9 +8,17 @@
 
 session_start();
 
-if (!isset($_SESSION['username'])) {
+if (
+    ($_SESSION['logged_in'] ?? false) !== true ||
+    empty($_SESSION['user_id']) ||
+    empty($_SESSION['username'])
+) {
     header("Location: login.php");
     exit;
+}
+
+if (empty($_SESSION['csrf_token']) || !is_string($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
 
@@ -55,6 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $courses           = trim($_POST['courses'] ?? '');
     $year_graduated    = trim($_POST['year_graduated'] ?? '');
     $standing          = trim($_POST['standing'] ?? '');
+    $submittedToken    = (string) ($_POST['csrf_token'] ?? '');
 
 
     /*
@@ -64,6 +73,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
      */
 
     if (
+        empty($_SESSION['csrf_token']) ||
+        $submittedToken === '' ||
+        !hash_equals((string) $_SESSION['csrf_token'], $submittedToken)
+    ) {
+
+        $errorMessage = "Invalid form request. Please refresh the page and try again.";
+
+    } elseif (
         $rank === '' ||
         $name === '' ||
         $serial_number === '' ||
@@ -74,6 +91,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     ) {
 
         $errorMessage = "All the fields are required.";
+
+    } elseif (
+        !ctype_digit($year_graduated) ||
+        (int) $year_graduated < 1960 ||
+        (int) $year_graduated > (int) date('Y')
+    ) {
+
+        $errorMessage = "Please select a valid graduation year.";
 
     } else {
 
@@ -132,11 +157,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
 
         } catch (PDOException $e) {
-
-    $errorMessage =
-        "Database error: " . $e->getMessage();
-
-}
+            error_log('Personnel creation failed: ' . $e->getMessage());
+            $errorMessage = "Unable to save the personnel record.";
+        }
 
 
     }
@@ -692,6 +715,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 class="personnel-form"
                 autocomplete="off"
             >
+
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
 
 
                 <!-- =================================================

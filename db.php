@@ -8,11 +8,16 @@ declare(strict_types=1);
 |--------------------------------------------------------------------------
 */
 
-$host = getenv('DB_HOST');
-$port = getenv('DB_PORT') ?: '4000';
-$dbname = getenv('DB_NAME');
-$user = getenv('DB_USER');
+$host = getenv('DB_HOST') ?: '127.0.0.1';
+$port = getenv('DB_PORT') ?: '3306';
+$dbname = getenv('DB_NAME') ?: 'airforce_info';
+$user = getenv('DB_USER') ?: 'root';
 $password = getenv('DB_PASSWORD');
+
+// XAMPP commonly uses a local root account with an empty password.
+if ($password === false) {
+    $password = '';
+}
 
 
 /*
@@ -24,9 +29,7 @@ $password = getenv('DB_PASSWORD');
 if (
     empty($host) ||
     empty($dbname) ||
-    empty($user) ||
-    $password === false ||
-    $password === ''
+    empty($user)
 ) {
     throw new RuntimeException(
         'Database configuration is missing. Please check DB_HOST, DB_PORT, DB_NAME, DB_USER and DB_PASSWORD.'
@@ -40,12 +43,19 @@ if (
 |--------------------------------------------------------------------------
 */
 
-$caFile = __DIR__ . '/isrgrootx1.pem';
+$caFile = getenv('DB_SSL_CA');
+$isLocalDatabase = in_array(
+    strtolower($host),
+    ['localhost', '127.0.0.1', '::1'],
+    true
+);
 
-if (!file_exists($caFile)) {
-    throw new RuntimeException(
-        'TiDB CA certificate is missing: ' . $caFile
-    );
+if (!$isLocalDatabase && !$caFile) {
+    $caFile = __DIR__ . '/isrgrootx1.pem';
+}
+
+if (!$isLocalDatabase && (!is_string($caFile) || !is_file($caFile))) {
+    throw new RuntimeException('Database SSL CA certificate is missing. Set DB_SSL_CA to a valid certificate path.');
 }
 
 
@@ -84,7 +94,7 @@ try {
     |--------------------------------------------------------------------------
     */
 
-    if (defined('PDO::MYSQL_ATTR_SSL_CA')) {
+    if (!$isLocalDatabase && defined('PDO::MYSQL_ATTR_SSL_CA')) {
 
         $options[PDO::MYSQL_ATTR_SSL_CA] =
             $caFile;

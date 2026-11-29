@@ -19,11 +19,6 @@ if (session_status() === PHP_SESSION_NONE) {
 |--------------------------------------------------------------------------
 */
 
-require_once __DIR__ . '/db.php';
-require_once __DIR__ . '/mail_config.php';
-require_once __DIR__ . '/vendor/autoload.php';
-
-
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception as PHPMailerException;
 
@@ -193,6 +188,27 @@ if (!filter_var($username, FILTER_VALIDATE_EMAIL)) {
 */
 
 try {
+
+    require_once __DIR__ . '/db.php';
+    require_once __DIR__ . '/mail_config.php';
+
+    $autoload = __DIR__ . '/vendor/autoload.php';
+    if (!is_file($autoload)) {
+        throw new RuntimeException('Composer dependencies are missing. Run composer install in the project directory.');
+    }
+    require_once $autoload;
+
+    $csrfToken = (string) ($_POST['csrf_token'] ?? '');
+    if (
+        empty($_SESSION['csrf_token']) ||
+        $csrfToken === '' ||
+        !hash_equals((string) $_SESSION['csrf_token'], $csrfToken)
+    ) {
+        if ($isAjax) {
+            jsonResponse(false, 'Your session has expired. Please refresh the page.');
+        }
+        redirectError('csrf');
+    }
 
     /*
     |--------------------------------------------------------------------------
@@ -801,9 +817,13 @@ Philippine Air Force
 
     if ($isAjax) {
 
+        $message = is_file(__DIR__ . '/vendor/autoload.php')
+            ? 'Unable to process the login request. Please try again.'
+            : 'The login email service is not installed. Run composer install in the project directory.';
+
         jsonResponse(
             false,
-            'Unable to process the login request. Please try again.'
+            $message
         );
     }
 

@@ -8,7 +8,15 @@
 
 session_start();
 
-if (!isset($_SESSION['username']) || empty($_SESSION['username'])) {
+if (empty($_SESSION['csrf_token']) || !is_string($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
+if (
+    ($_SESSION['logged_in'] ?? false) !== true ||
+    empty($_SESSION['user_id']) ||
+    empty($_SESSION['username'])
+) {
 
     header("Location: login.php");
     exit;
@@ -85,6 +93,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $currentPassword = $_POST['current_password'] ?? '';
     $newPassword     = $_POST['new_password'] ?? '';
     $confirmPassword = $_POST['confirm_password'] ?? '';
+    $submittedToken  = (string) ($_POST['csrf_token'] ?? '');
 
 
     /*
@@ -94,6 +103,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
      */
 
     if (
+        empty($_SESSION['csrf_token']) ||
+        $submittedToken === '' ||
+        !hash_equals((string) $_SESSION['csrf_token'], $submittedToken)
+    ) {
+
+        $errorMessage = "Invalid form request. Please refresh the page and try again.";
+
+    } elseif (
         $currentPassword === '' ||
         $newPassword === '' ||
         $confirmPassword === ''
@@ -482,6 +499,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         method="post"
         autocomplete="off"
     >
+
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
 
 
         <!-- CURRENT PASSWORD -->

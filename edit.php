@@ -19,7 +19,11 @@
 session_start();
 
 
-if (!isset($_SESSION['username'])) {
+if (
+    ($_SESSION['logged_in'] ?? false) !== true ||
+    empty($_SESSION['user_id']) ||
+    empty($_SESSION['username'])
+) {
 
     header("Location: login.php");
     exit;
