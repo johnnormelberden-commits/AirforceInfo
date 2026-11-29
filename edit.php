@@ -1053,6 +1053,226 @@ $currentYear =
         }
 
 
+        /* Refined edit-record layout */
+        .container-main {
+            max-width: 1040px;
+            margin-top: clamp(28px, 5vh, 58px);
+        }
+
+        .paf-header {
+            min-height: 96px;
+            padding: 14px clamp(18px, 3vw, 42px);
+            background: linear-gradient(112deg, #07336f 0%, #0756ad 58%, #0c6ac7 100%);
+            border-bottom-width: 2px;
+        }
+
+        .paf-header img {
+            width: 58px;
+            height: 58px;
+            padding: 4px;
+            border: 1px solid rgba(255, 255, 255, .24);
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .08);
+        }
+
+        .paf-header-text h1 {
+            font-size: clamp(1rem, 1.5vw, 1.25rem);
+            letter-spacing: .055em;
+        }
+
+        .paf-header-text span {
+            color: #d5e7ff;
+            font-size: .87rem;
+        }
+
+        .edit-card {
+            border: 1px solid rgba(115, 163, 224, .22);
+            border-radius: 18px;
+            background: linear-gradient(155deg, #111c2d 0%, #0d1726 62%, #0c1929 100%);
+            box-shadow: 0 24px 70px rgba(0, 0, 0, .42), 0 0 0 1px rgba(255, 255, 255, .025) inset;
+        }
+
+        .card-header-custom {
+            min-height: 86px;
+            padding: 20px 28px;
+            background: linear-gradient(105deg, #083d7c, #075ab3);
+            border-bottom: 2px solid #f0c94d;
+        }
+
+        .card-title {
+            gap: 13px;
+            font-size: 1.1rem;
+        }
+
+        .card-title i {
+            display: grid;
+            width: 40px;
+            height: 40px;
+            place-items: center;
+            border: 1px solid rgba(255, 216, 83, .36);
+            border-radius: 11px;
+            background: rgba(255, 215, 0, .1);
+            font-size: 1.15rem;
+        }
+
+        .card-title-copy {
+            display: grid;
+            gap: 4px;
+        }
+
+        .card-title-copy small {
+            color: #c8dcf6;
+            font-size: .78rem;
+            font-weight: 400;
+        }
+
+        .record-id {
+            padding: 8px 12px;
+            border: 1px solid rgba(255, 255, 255, .15);
+            border-radius: 999px;
+            background: rgba(5, 22, 46, .22);
+            color: #d6e8ff;
+            white-space: nowrap;
+        }
+
+        .record-id strong {
+            color: #fff;
+        }
+
+        .card-body-custom {
+            padding: clamp(22px, 3.2vw, 36px);
+        }
+
+        .edit-personnel-form {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px 24px;
+        }
+
+        .edit-personnel-form > .mb-3 {
+            min-width: 0;
+            margin: 0 !important;
+        }
+
+        .edit-personnel-form > .mb-3:nth-of-type(2),
+        .edit-personnel-form > .mb-3:nth-of-type(5),
+        .edit-personnel-form > .form-actions,
+        .edit-personnel-form > .alert {
+            grid-column: 1 / -1;
+        }
+
+        .form-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 9px;
+            color: #dce9fb;
+            font-size: .88rem;
+            font-weight: 650;
+        }
+
+        .edit-personnel-form .form-control,
+        .edit-personnel-form .form-select {
+            min-height: 50px;
+            border: 1px solid #2a4567;
+            border-radius: 10px;
+            background: #091321 !important;
+            box-shadow: 0 1px 0 rgba(255, 255, 255, .025) inset;
+        }
+
+        .edit-personnel-form .form-control:hover,
+        .edit-personnel-form .form-select:hover {
+            border-color: #41658f;
+        }
+
+        .edit-personnel-form .form-control:focus,
+        .edit-personnel-form .form-select:focus {
+            border-color: #56a6ff;
+            box-shadow: 0 0 0 4px rgba(54, 143, 238, .15);
+            transform: none;
+        }
+
+        .edit-personnel-form .form-select option {
+            color: #f1f6ff;
+            background: #101c2d;
+        }
+
+        .edit-personnel-form .form-actions {
+            justify-content: flex-end;
+            margin-top: 4px;
+            padding-top: 20px;
+            border-color: #25384f;
+        }
+
+        .edit-personnel-form .btn-cancel,
+        .edit-personnel-form .btn-update {
+            display: inline-flex;
+            min-height: 46px;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: 9px;
+            font-weight: 700;
+        }
+
+        .edit-personnel-form .btn-cancel {
+            border-color: #3b526e;
+            color: #d4e2f3;
+        }
+
+        .edit-personnel-form .btn-cancel:hover {
+            border-color: #84a9d4;
+            background: rgba(132, 169, 212, .1);
+            color: #fff;
+        }
+
+        .edit-personnel-form .btn-update {
+            background: linear-gradient(105deg, #0879e6, #0a9ad0);
+            box-shadow: 0 8px 20px rgba(0, 111, 211, .22);
+        }
+
+        .edit-personnel-form .btn-update:hover {
+            background: linear-gradient(105deg, #1689f7, #11addf);
+            box-shadow: 0 10px 24px rgba(0, 111, 211, .32);
+        }
+
+        .edit-personnel-form .alert-danger {
+            margin: 0 !important;
+            padding: 13px 16px;
+        }
+
+        @media (max-width: 640px) {
+            .card-header-custom {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 17px 20px;
+            }
+
+            .record-id {
+                margin-left: 52px;
+            }
+
+            .edit-personnel-form {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 17px;
+            }
+
+            .edit-personnel-form > .mb-3:nth-of-type(n),
+            .edit-personnel-form > .form-actions,
+            .edit-personnel-form > .alert {
+                grid-column: 1;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important;
+            }
+        }
+
+
         /*
         |--------------------------------------------------------------------------
         | ERROR
@@ -1360,9 +1580,10 @@ $currentYear =
 
                 <i class="bi bi-pencil-square"></i>
 
-                <span>
-                    Update Student Database Information
-                </span>
+                <div class="card-title-copy">
+                    <span>Edit Personnel Record</span>
+                    <small>Update the personnel details below.</small>
+                </div>
 
             </div>
 
@@ -1419,6 +1640,7 @@ $currentYear =
                 method="POST"
                 action="edit.php"
                 autocomplete="off"
+                class="edit-personnel-form"
             >
 
 
