@@ -3206,6 +3206,192 @@ a {
 
 }
 
+/* Refined personnel search, table headings, and empty state. */
+.personnel-records-page .content-card-header {
+    padding: 4px 0 18px;
+}
+
+.personnel-records-page .content-card-header h2 {
+    margin-bottom: 8px;
+    font-size: clamp(25px, 2.2vw, 32px);
+    letter-spacing: -0.025em;
+}
+
+.personnel-records-page .content-card-header p {
+    max-width: 760px;
+    margin: 0;
+    line-height: 1.6;
+}
+
+.personnel-records-page .personnel-fallback-controls {
+    justify-content: flex-start;
+    align-items: flex-end;
+    gap: 12px;
+    margin: 0 0 18px;
+    padding: 16px;
+    border: 1px solid #22334a;
+    border-radius: 12px;
+    background: #0e1929;
+}
+
+.personnel-search-group {
+    display: grid;
+    gap: 7px;
+    width: min(100%, 680px);
+}
+
+.personnel-search-group .fallback-search {
+    color: #dce6f1;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.personnel-search-input-group {
+    display: flex;
+    align-items: center;
+    min-height: 46px;
+    overflow: hidden;
+    border: 1px solid #30445d;
+    border-radius: 9px;
+    background: #091321;
+    transition: border-color .18s ease, box-shadow .18s ease;
+}
+
+.personnel-search-input-group:focus-within {
+    border-color: #328ef0;
+    box-shadow: 0 0 0 3px rgb(50 142 240 / 16%);
+}
+
+.personnel-search-input-group > i {
+    padding-left: 14px;
+    color: #8fa8c5;
+}
+
+.personnel-search-input-group input {
+    width: 100%;
+    min-width: 100px;
+    min-height: 44px;
+    padding: 0 12px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    outline: 0;
+    background: transparent !important;
+    color: #eef5ff !important;
+    box-shadow: none !important;
+}
+
+.personnel-search-input-group input::placeholder {
+    color: #8197b1;
+}
+
+.personnel-records-page .personnel-search-submit {
+    align-self: stretch;
+    min-width: 100px;
+    margin: 4px;
+    border: 0;
+    border-radius: 7px;
+    background: #1683e8;
+    color: #fff;
+    font-weight: 700;
+    transition: background .18s ease, transform .18s ease;
+}
+
+.personnel-records-page .personnel-search-submit:hover {
+    background: #2794f7;
+    transform: translateY(-1px);
+}
+
+.personnel-records-page .personnel-search-clear {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 12px;
+    color: #9fc9ff;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.personnel-records-page .personnel-search-clear:hover {
+    color: #fff;
+    text-decoration: underline;
+}
+
+.personnel-records-page .table-container {
+    overflow-x: auto;
+    border: 1px solid #24364d;
+    border-radius: 12px;
+    scrollbar-color: #385575 #0d1725;
+    scrollbar-width: thin;
+}
+
+.personnel-records-page .personnel-table {
+    min-width: 1323px !important;
+    table-layout: fixed;
+    border-radius: 12px;
+}
+
+.personnel-records-page .personnel-table thead th {
+    padding: 15px 12px !important;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: normal;
+    hyphens: none;
+    vertical-align: bottom;
+}
+
+.personnel-records-page .personnel-table tbody td {
+    padding: 15px 12px !important;
+    overflow-wrap: anywhere;
+}
+
+.personnel-records-page .personnel-table tbody td[colspan="11"] {
+    padding: 0 !important;
+}
+
+.personnel-empty-state {
+    display: grid;
+    justify-items: center;
+    gap: 7px;
+    padding: 38px 20px;
+    color: #5c6e83;
+    text-align: center;
+}
+
+.personnel-empty-state strong {
+    color: #26384b;
+    font-size: 16px;
+}
+
+.personnel-empty-state > span:last-child {
+    font-size: 13px;
+}
+
+.personnel-empty-icon {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    margin-bottom: 2px;
+    border-radius: 50%;
+    background: #e4eef9;
+    color: #287bc6;
+    font-size: 19px;
+}
+
+.personnel-records-page .personnel-results-count {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 12px 2px 0;
+    color: #92a5bc;
+    font-size: 13px;
+}
+
+.personnel-records-page .personnel-results-count strong {
+    color: #e4edf8;
+}
+
 @media (max-width: 700px) {
 
     .personnel-records-page .datatable-top,
@@ -3232,16 +3418,21 @@ a {
     .personnel-fallback-controls,
     .personnel-fallback-footer {
 
-        align-items: flex-start;
-
-        flex-direction: column;
+        align-items: stretch;
 
     }
 
-    .personnel-fallback-controls input {
+    .personnel-search-group {
+        width: 100%;
+    }
 
-        width: min(240px, 65vw);
+    .personnel-records-page .personnel-search-submit {
+        min-width: 84px;
+    }
 
+    .personnel-records-page .personnel-results-count {
+        align-items: flex-start;
+        line-height: 1.5;
     }
 
 }

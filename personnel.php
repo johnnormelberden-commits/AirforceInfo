@@ -195,7 +195,7 @@ try {
 
     <link
         rel="stylesheet"
-        href="css/dashboard.css?v=10"
+        href="css/dashboard.css?v=11"
     >
 
 </head>
@@ -752,15 +752,17 @@ try {
 
 
             <form class="personnel-fallback-controls" id="personnelFallbackControls" method="GET" action="personnel.php" role="search">
-                <label class="fallback-search" for="personnelSearch">Search:
-                    <input id="personnelSearch" name="search" type="search" placeholder="Search personnel..." value="<?= htmlspecialchars($searchTerm, ENT_QUOTES, 'UTF-8'); ?>">
-                </label>
-                <div class="personnel-search-actions">
-                    <button type="submit" class="fallback-page-button">Search</button>
-                    <?php if ($searchTerm !== ''): ?>
-                        <a class="fallback-page-button" href="personnel.php">Clear</a>
-                    <?php endif; ?>
+                <div class="personnel-search-group">
+                    <label class="fallback-search" for="personnelSearch">Search personnel</label>
+                    <div class="personnel-search-input-group">
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                        <input id="personnelSearch" name="search" type="search" placeholder="Name, rank, serial number, branch, course..." value="<?= htmlspecialchars($searchTerm, ENT_QUOTES, 'UTF-8'); ?>">
+                        <button type="submit" class="personnel-search-submit">Search</button>
+                    </div>
                 </div>
+                <?php if ($searchTerm !== ''): ?>
+                    <a class="personnel-search-clear" href="personnel.php">Clear search</a>
+                <?php endif; ?>
             </form>
 
 
@@ -777,17 +779,17 @@ try {
                 >
 
                     <colgroup>
-                        <col style="width: 70px">
-                        <col style="width: 100px">
+                        <col style="width: 72px">
+                        <col style="width: 118px">
+                        <col style="width: 160px">
+                        <col style="width: 122px">
+                        <col style="width: 155px">
                         <col style="width: 112px">
-                        <col style="width: 112px">
-                        <col style="width: 142px">
-                        <col style="width: 82px">
+                        <col style="width: 122px">
                         <col style="width: 100px">
-                        <col style="width: 84px">
-                        <col style="width: 108px">
-                        <col style="width: 108px">
-                        <col style="width: 105px">
+                        <col style="width: 126px">
+                        <col style="width: 126px">
+                        <col style="width: 110px">
                     </colgroup>
 
 
@@ -1119,7 +1121,11 @@ try {
                                 class="text-center py-4"
                             >
 
-                                No personnel records found.
+                                <div class="personnel-empty-state">
+                                    <span class="personnel-empty-icon" aria-hidden="true"><i class="bi bi-people"></i></span>
+                                    <strong><?= $searchTerm !== '' ? 'No matching personnel' : 'No personnel records yet'; ?></strong>
+                                    <span><?= $searchTerm !== '' ? 'Try another name, rank, serial number, or keyword.' : 'Personnel records will appear here after they are added.'; ?></span>
+                                </div>
 
                             </td>
 
@@ -1134,7 +1140,7 @@ try {
 
             </div>
 
-            <p class="personnel-results-count">Showing <?= count($personnel); ?> record<?= count($personnel) === 1 ? '' : 's'; ?><?= $searchTerm === '' ? ' from all personnel records.' : ' matching your search.'; ?></p>
+            <p class="personnel-results-count"><i class="bi bi-list-check" aria-hidden="true"></i> Showing <strong><?= count($personnel); ?></strong> record<?= count($personnel) === 1 ? '' : 's'; ?><?= $searchTerm === '' ? ' from all personnel records.' : ' matching your search.'; ?></p>
 
         </section>
 
