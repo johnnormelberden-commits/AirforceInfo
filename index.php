@@ -941,7 +941,7 @@ foreach (range(1, $daysInMonth) as $chartDay) {
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="js/dashboard.js?v=4"></script>
+<script src="js/dashboard.js?v=5"></script>
 <script>
 (() => {
     const canvas = document.getElementById('personnelAdditionsChart');

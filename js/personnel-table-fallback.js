@@ -10,10 +10,12 @@
 
         if (!table || !controls || !footer) return;
 
-        const hasDataTablesControls =
-            document.querySelector(".dataTables_length") &&
-            document.querySelector(".dataTables_filter");
-        if (hasDataTablesControls) return;
+        const dataTablesInitialized =
+            window.jQuery &&
+            window.jQuery.fn &&
+            window.jQuery.fn.DataTable &&
+            window.jQuery.fn.DataTable.isDataTable(table);
+        if (dataTablesInitialized) return;
 
         controls.hidden = false;
         footer.hidden = false;

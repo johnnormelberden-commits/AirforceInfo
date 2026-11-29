@@ -103,6 +103,7 @@ try {
     ");
 
     $personnel = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $personnelRecordCount = count($personnel);
 
 
 } catch (PDOException $e) {
@@ -122,6 +123,7 @@ try {
         "Unable to load personnel records from the database.";
 
     $personnel = [];
+    $personnelRecordCount = 0;
 
 }
 
@@ -201,7 +203,7 @@ try {
 
     <link
         rel="stylesheet"
-        href="css/dashboard.css?v=8"
+        href="css/dashboard.css?v=9"
     >
 
 </head>
@@ -749,7 +751,7 @@ try {
                         Military Personnel Information
                     </h2>
 
-                    <p>Manage personnel records. Choose Update to edit a record or Delete to remove it.</p>
+                    <p><?= number_format($personnelRecordCount); ?> personnel records loaded. Choose Update to edit or Delete to remove a record.</p>
 
                 </div>
 
@@ -1323,10 +1325,10 @@ try {
 ========================================================= -->
 
 <script
-    src="js/dashboard.js?v=6"
+    src="js/dashboard.js?v=7"
 ></script>
 
-<script src="js/personnel-table-fallback.js?v=2"></script>
+<script src="js/personnel-table-fallback.js?v=3"></script>
 
 <script>
 document.querySelectorAll('.btn-delete').forEach((button) => {

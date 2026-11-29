@@ -1223,12 +1223,15 @@
 
 
             /*
-             * Only handle same-page hashes.
+             * Only intercept a hash-only navigation. Calendar links change
+             * the query string as well, so the browser must load the new date
+             * or month instead of being intercepted as a simple scroll.
              */
 
             if (
                 linkUrl.pathname !==
-                currentUrl.pathname
+                currentUrl.pathname ||
+                linkUrl.search !== currentUrl.search
             ) {
 
                 return;
