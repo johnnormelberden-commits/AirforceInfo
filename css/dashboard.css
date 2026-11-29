@@ -3077,6 +3077,12 @@ a {
 
 }
 
+.personnel-records-page .personnel-table tbody tr[hidden] {
+
+    display: none !important;
+
+}
+
 .personnel-records-page .personnel-table tbody tr:nth-child(even) td {
 
     background: #e9ecef !important;
@@ -3236,6 +3242,62 @@ a {
 
         width: min(240px, 65vw);
 
+    }
+
+}
+
+@media print {
+
+    @page {
+        size: landscape;
+        margin: 12mm;
+    }
+
+    body.personnel-records-page {
+        background: #fff !important;
+        color: #111 !important;
+    }
+
+    .personnel-records-page .sidebar,
+    .personnel-records-page .topbar,
+    .personnel-records-page .sidebar-overlay,
+    .personnel-records-page .sidebar-section-title,
+    .personnel-records-page .sidebar-nav,
+    .personnel-records-page .sidebar-bottom,
+    .personnel-records-page .personnel-fallback-controls,
+    .personnel-records-page .personnel-fallback-footer,
+    .personnel-records-page .secondary-add-button,
+    .personnel-records-page .actions-column {
+        display: none !important;
+    }
+
+    .personnel-records-page .page-content,
+    .personnel-records-page .content-card,
+    .personnel-records-page .table-container {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        background: #fff !important;
+    }
+
+    .personnel-records-page .content-card-header h2,
+    .personnel-records-page .content-card-header p {
+        color: #111 !important;
+    }
+
+    .personnel-records-page .personnel-table {
+        width: 100% !important;
+        min-width: 0 !important;
+        table-layout: auto;
+    }
+
+    .personnel-records-page .personnel-table thead th,
+    .personnel-records-page .personnel-table tbody td {
+        padding: 6px !important;
+        background: #fff !important;
+        color: #111 !important;
+        font-size: 9pt !important;
     }
 
 }

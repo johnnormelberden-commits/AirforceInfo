@@ -303,7 +303,8 @@
         if (
             document.getElementById(
                 "personnelTable"
-            )
+            ) &&
+            !document.getElementById("personnelFallbackControls")
         ) {
 
             /*

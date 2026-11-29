@@ -64,6 +64,7 @@
             row.style.display = "";
         });
         let currentPage = 1;
+        let filteredRows = rows.slice();
 
         function makePageButton(label, page, disabled, active) {
             const button = document.createElement("button");
@@ -89,6 +90,7 @@
                     .toLocaleLowerCase();
                 return searchableText.includes(query);
             });
+            filteredRows = matchingRows;
 
             const selectedSize = pageSize.value === "all" ? matchingRows.length : Number(pageSize.value);
             const rowsPerPage = selectedSize > 0 ? selectedSize : 1;
@@ -139,6 +141,60 @@
             currentPage = 1;
             render();
         });
+
+        function closeExportMenu() {
+            document.getElementById("copyFileMenu")?.classList.remove("show");
+            document.getElementById("copyFileToggle")?.classList.remove("open");
+        }
+
+        function downloadCsv() {
+            const headers = Array.from(table.tHead.rows[0].cells)
+                .slice(0, -1)
+                .map((cell) => cell.textContent.trim());
+            const csvRows = [headers, ...filteredRows.map((row) =>
+                Array.from(row.cells).slice(0, -1).map((cell) => (cell.innerText || cell.textContent || "").trim())
+            )];
+            const csv = "\uFEFF" + csvRows.map((row) => row.map((value) =>
+                '"' + String(value).replace(/"/g, '""') + '"'
+            ).join(",")).join("\r\n");
+            const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = "CMO_Training_Squadron_Personnel.csv";
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function printRecords(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            closeExportMenu();
+
+            const previousSize = pageSize.value;
+            pageSize.value = "all";
+            render();
+            window.addEventListener("afterprint", function restorePageSize() {
+                pageSize.value = previousSize;
+                render();
+            }, { once: true });
+            window.print();
+        }
+
+        const exportExcel = document.getElementById("exportExcel");
+        if (exportExcel) {
+            exportExcel.addEventListener("click", function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                closeExportMenu();
+                downloadCsv();
+            });
+        }
+
+        ["exportPDF", "exportPrint"].forEach((id) => {
+            const link = document.getElementById(id);
+            if (link) link.addEventListener("click", printRecords);
+        });
+
         render();
     });
 })();
