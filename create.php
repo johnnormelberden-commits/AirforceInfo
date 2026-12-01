@@ -29,6 +29,7 @@ if (empty($_SESSION['csrf_token']) || !is_string($_SESSION['csrf_token'])) {
 */
 
 require_once 'db.php';
+require_once __DIR__ . '/includes/audit.php';
 
 
 /*
@@ -104,6 +105,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         try {
 
+            audit_ensure_table($connection);
+            $connection->beginTransaction();
+
             /*
              * ==================================================
              * INSERT PERSONNEL
@@ -146,6 +150,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ':standing'          => $standing
             ]);
 
+            $personnelId = (int) $connection->lastInsertId();
+            audit_log_activity(
+                $connection,
+                (int) $_SESSION['user_id'],
+                'personnel_added',
+                $personnelId,
+                'Added a personnel record.'
+            );
+
+            $connection->commit();
+
 
             /*
              * ==================================================
@@ -156,7 +171,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header("Location: personnel.php?created=1");
             exit;
 
-        } catch (PDOException $e) {
+        } catch (Throwable $e) {
+            if ($connection->inTransaction()) {
+                $connection->rollBack();
+            }
             error_log('Personnel creation failed: ' . $e->getMessage());
             $errorMessage = "Unable to save the personnel record.";
         }
@@ -354,6 +372,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 Statistics
             </span>
 
+        </a>
+
+        <a href="audit-trail.php" class="nav-item">
+            <span class="nav-icon"><i class="bi bi-journal-text"></i></span>
+            <span>Audit Trail</span>
         </a>
 
 

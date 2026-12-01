@@ -40,6 +40,8 @@ $pageTitles = [
 
     'statistics.php' => 'Statistics',
 
+    'audit-trail.php' => 'Audit Trail',
+
     'create.php' => 'Add New Personnel',
 
     'change_password.php' => 'Change Password'
@@ -140,6 +142,10 @@ $topbarUsername = $_SESSION['username']
             <?php if ($currentPage === 'statistics.php'): ?>
 
                 <i class="bi bi-bar-chart-fill"></i>
+
+            <?php elseif ($currentPage === 'audit-trail.php'): ?>
+
+                <i class="bi bi-journal-text"></i>
 
             <?php elseif ($currentPage === 'create.php'): ?>
 

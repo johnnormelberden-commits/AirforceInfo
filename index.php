@@ -399,6 +399,11 @@ foreach (range(1, $daysInMonth) as $chartDay) {
 
         </a>
 
+        <a href="audit-trail.php" class="nav-item">
+            <span class="nav-icon"><i class="bi bi-journal-text"></i></span>
+            <span>Audit Trail</span>
+        </a>
+
 
     </nav>
 

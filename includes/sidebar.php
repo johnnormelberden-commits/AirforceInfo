@@ -46,6 +46,10 @@ $isStatistics = (
     $currentPage === 'statistics.php'
 );
 
+$isAuditTrail = (
+    $currentPage === 'audit-trail.php'
+);
+
 $isCreate = (
     $currentPage === 'create.php'
 );
@@ -208,6 +212,14 @@ $isCopyFile = in_array(
 
         </a>
 
+
+        <a
+            href="audit-trail.php"
+            class="nav-item <?= $isAuditTrail ? 'active' : ''; ?>"
+        >
+            <span class="nav-icon"><i class="bi bi-journal-text"></i></span>
+            <span class="nav-text">Audit Trail</span>
+        </a>
 
         <!-- =================================================
              COPY FILE DROPDOWN

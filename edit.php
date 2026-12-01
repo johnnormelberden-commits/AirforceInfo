@@ -46,6 +46,7 @@ if (
 
 try {
     require_once __DIR__ . '/db.php';
+    require_once __DIR__ . '/includes/audit.php';
 } catch (Throwable $e) {
     error_log('Personnel edit database connection failed: ' . $e->getMessage());
     http_response_code(503);
@@ -410,6 +411,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             try {
 
+                audit_ensure_table($connection);
+
                 /*
                 |--------------------------------------------------------------------------
                 | START TRANSACTION
@@ -555,6 +558,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 $id
                         ]);
 
+                        audit_log_activity(
+                            $connection,
+                            (int) $_SESSION['user_id'],
+                            'personnel_updated',
+                            $id,
+                            'Updated a personnel record.'
+                        );
+
 
                         /*
                         |--------------------------------------------------------------------------
@@ -582,7 +593,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
 
 
-            } catch (PDOException $e) {
+            } catch (Throwable $e) {
 
 
                 /*

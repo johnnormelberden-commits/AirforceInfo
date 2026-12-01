@@ -75,6 +75,14 @@ $currentPage = basename($_SERVER['PHP_SELF']);
 
         </a>
 
+        <a
+            href="audit-trail.php"
+            class="nav-link <?= $currentPage === 'audit-trail.php' ? 'active' : ''; ?>"
+        >
+            <i class="bi bi-journal-text"></i>
+            <span>Audit Trail</span>
+        </a>
+
 
         <div class="nav-dropdown">
 
