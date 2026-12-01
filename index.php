@@ -433,23 +433,6 @@ foreach (range(1, $daysInMonth) as $chartDay) {
         </a>
 
 
-        <!-- CHANGE PASSWORD -->
-
-        <a
-            href="change_password.php"
-            class="nav-item"
-        >
-
-            <span class="nav-icon">
-                <i class="bi bi-key-fill"></i>
-            </span>
-
-            <span>
-                Change Password
-            </span>
-
-        </a>
-
     </nav>
 
 
