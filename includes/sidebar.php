@@ -50,11 +50,6 @@ $isCreate = (
     $currentPage === 'create.php'
 );
 
-$isChangePassword = (
-    $currentPage === 'change_password.php'
-);
-
-
 /*
 |--------------------------------------------------------------------------
 | COPY FILE MENU STATE
@@ -307,28 +302,6 @@ $isCopyFile = in_array(
 
             <span class="nav-text">
                 Add New Personnel
-            </span>
-
-        </a>
-
-
-        <!-- =================================================
-             CHANGE PASSWORD
-        ================================================== -->
-
-        <a
-            href="change_password.php"
-            class="nav-item <?= $isChangePassword ? 'active' : ''; ?>"
-        >
-
-            <span class="nav-icon">
-
-                <i class="bi bi-key-fill"></i>
-
-            </span>
-
-            <span class="nav-text">
-                Change Password
             </span>
 
         </a>
